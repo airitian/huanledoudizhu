@@ -14,6 +14,8 @@ torch>=2.1.0
 
 # 配置与日志
 PyYAML>=6.0.1
+# calibrate.py 保注释重写 regions.yaml 用 (ruamel 优先, 文本替换兜底)
+ruamel.yaml>=0.18.0
 
 # 可选局后复盘 (严禁用于在线决策)
 openai>=1.30.0

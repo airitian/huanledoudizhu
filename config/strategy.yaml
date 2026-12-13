@@ -9,9 +9,8 @@ mode: "classic"
 vision:
   # 第一阶段使用 opencv，第二阶段完成训练后可切为 yolo
   detector: "opencv"
-  # OpenCV 模式选项:
-  # - split_28: 28 类红黑角标独立模板 (推荐默认)
-  # - binary_15: 自适应二值化/Canny 边缘后合并为 15 类形状模板 (阶段一实测对比备选)
+  # OpenCV 模式选项: 仅 split_28 (28 类红黑角标独立模板);
+  # binary_15 已删除 (审计 M19), 选它会在检测器初始化时直接报错。
   opencv_mode: "split_28"
   # 手牌与出牌区尺度比约 0.55x:
   # - dual_templates: 手牌与出牌区使用独立两套模板 (默认)
@@ -55,7 +54,8 @@ engine:
   primary: "douzero"
   device: "auto"  # auto | cpu | cuda:0
   douzero:
-    # 若文件名包含 "resnet" 将自动切换为 ResNet 网络结构 (与 DouZero_For_HLDDZ_FullAuto 一致)
+    # 架构由权重 state-dict 键名推断, 不再按文件名切换
+    # (见 strategy/engine_adapter.py, 审计 M9 修复)。
     # 可填 baselines/douzero_ADP/landlord.ckpt 或 baselines/resnet_landlord.ckpt
     model_paths:
       landlord: "models/douzero/landlord.ckpt"
@@ -97,12 +97,43 @@ endgame:
 execution:
   # 选牌后最多纠正次数 (防智能选牌死循环)
   max_select_corrections: 2
+  # 选牌上浮阈值缩放因子 (默认 1.0 = 直接用标定的 card_selected_offset_y;
+  # 旧代码未文档化的 *0.55 已删除, 如需缩放须在这里显式配置并写明标定依据)
+  selected_offset_factor: 1.0
   # 阶段三未完成全部 TBD 标定时，允许 --allow-partial-tbd 仅在人工进房调试
   strict_tbd_check: true
 
+recovery:
+  # 看门狗触发后, 再过这么多秒 (或 back-probe 满额) 才重启游戏客户端
+  restart_after_s: 10.0
+  # 看门狗触发后允许的 back-probe (返回键脱困) 次数上限
+  max_back_probes: 2
+  # 托管解除总重试次数 (main.py HOSTED 分支驱动, 超出则重启应用/放弃本局)
+  hosted_max_attempts: 3
+  # 托管重试退避间隔 (秒, 按尝试次数取用)
+  hosted_backoff_s: [1.0, 2.0, 4.0]
+  # 同一托管 episode 内异常快照最短间隔 (秒, 防每轮循环重复写快照)
+  hosted_snapshot_throttle_s: 30.0
+
 logging:
+  # 运行时日志 (utils/logging_setup.setup_logging, main.py 启动时读取本节):
+  # - 控制台: console_level (默认 INFO)
+  # - 文本日志: file (默认 logs/app.log), 轮转 max_bytes x backup_count
+  # - 结构化日志: jsonl (默认 logs/app.jsonl), 每行一个 JSON, 同样轮转
+  # - 级别想看更细改成 DEBUG (只在复现问题时开, 长跑保持 INFO)
+  # - 查问题: python -m utils.logging_setup --tail 50 / grep <错误码> logs/app.log
+  level: "INFO"
+  console_level: "INFO"
+  file: "logs/app.log"
+  jsonl: "logs/app.jsonl"
+  max_bytes: 5242880
+  backup_count: 5
+  # 对局账本 (utils/ledger.py, 只记账不自动学习, 与运行时日志分工不同)
   ledger_path: "logs/games.jsonl"
   snapshots_dir: "logs/snapshots"
+  # 账本轮转上限: 超过 50MB 或 1000 局时轮转到带时间戳的旧文件后重开
+  ledger_max_bytes: 52428800
+  ledger_max_games: 1000
   save_exception_snapshots: true
 
 review:

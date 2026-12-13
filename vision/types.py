@@ -29,6 +29,23 @@ class ButtonInstance:
 
 @dataclass
 class DetectionResult:
+    """单帧识别结果 (OpenCV / YOLO 统一输出契约)。
+
+    置信度公式 (显式口径, 两识别器一致):
+        confidence = mean(所有检出牌的 confidence, 含 my_hand / left_played /
+        right_played / my_played / left_mingpai / landlord_cards, 加上所有检出
+        按钮的 confidence); 无任何检出时为 0.0, 表示"本帧无可信识别"而非
+        上一帧的残留值。手牌为非法多重集时 confidence 会被压到 <= 0.4。
+
+    场次模式三态 (B2):
+        - mode_checked=False, mode_unknown=True, mode_is_classic=None:
+          本帧根本没做场次校验 (无 mode_banner 模板, 无法校验)。
+        - mode_checked=True, mode_unknown=True, mode_is_classic=None:
+          已校验但横幅读不到/无模板命中, 场次未知 (不等于经典, 也不等于非经典)。
+        - mode_checked=True, mode_unknown=False, mode_is_classic=True/False:
+          已校验且有结论。下游只应在 mode_is_classic is False 时按非经典停机;
+          mode_unknown 时不得把 None 当成"已确认经典"。
+    """
     timestamp: float = 0.0
     frame_size: Tuple[int, int] = (2400, 1080)  # (width, height) of cropped game canvas
     my_hand: List[CardInstance] = field(default_factory=list)
@@ -44,9 +61,15 @@ class DetectionResult:
     landlord_seat: str = "unknown"       # me | left | right | unknown
     turn_seat: str = "unknown"           # me | left | right | unknown
     countdown_s: Optional[int] = None
+    # 倒计时读数来源: "countdown_call" | "countdown_follow" | None (未读到)
+    countdown_source: Optional[str] = None
     trustee: bool = False
     buttons: Dict[str, ButtonInstance] = field(default_factory=dict)
     mode_is_classic: Optional[bool] = None
+    # 本帧是否实际执行过场次模式校验 (见上方三态说明)。
+    mode_checked: bool = False
+    # 场次是否未知: 无模板可校验, 或已校验但横幅无有效命中。
+    mode_unknown: bool = True
     history_confident: bool = True
     confidence: float = 0.0
 
@@ -67,8 +90,12 @@ class DetectionResult:
             "landlord_seat": self.landlord_seat,
             "turn_seat": self.turn_seat,
             "countdown_s": self.countdown_s,
+            "countdown_source": self.countdown_source,
             "trustee": self.trustee,
             "buttons": self.button_names(),
+            "mode_is_classic": self.mode_is_classic,
+            "mode_checked": self.mode_checked,
+            "mode_unknown": self.mode_unknown,
             "history_confident": self.history_confident,
             "confidence": round(self.confidence, 4),
         }

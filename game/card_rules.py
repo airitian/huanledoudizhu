@@ -161,11 +161,10 @@ def get_move_type(env_cards: Sequence[int]) -> Dict[str, int]:
         quads = [r for r, c in counts.items() if c == 4]
         if len(quads) == 1:
             rem = [c for r, c in counts.items() if r != quads[0]]
-            if sorted(rem) == [2, 2] or rem == [4]:
+            # M2: 仅接受两个各不相同的对子; 剩余四张同点 (炸弹拆成两个同点对子) 不合法;
+            # 两个四张 (如 [7777,8888]) 亦不合法, 不得把另一炸弹拆对当翼
+            if sorted(rem) == [2, 2]:
                 return {"type": TYPE_14_4_22, "rank": quads[0], "len": 8}
-        elif len(quads) == 2:
-            # 两个四张也可按四带两对出，取大四张为主牌
-            return {"type": TYPE_14_4_22, "rank": max(quads), "len": 8}
 
     # 飞机带单翼 (k*4)
     if n >= MIN_TRIPLES * 4 and n % 4 == 0:
@@ -173,7 +172,18 @@ def get_move_type(env_cards: Sequence[int]) -> Dict[str, int]:
         cand = sorted(r for r, c in counts.items() if c >= 3 and r < 17)
         for i in range(len(cand) - k + 1):
             seq = cand[i : i + k]
-            if _is_continuous(seq):
+            if not _is_continuous(seq):
+                continue
+            rem = counts.copy()
+            for r in seq:
+                rem[r] -= 3
+            # M1: 翼必须是 k 张各不相同的单张: 不得与飞机本体同点, 不得成对
+            wing_ranks = [r for r, v in rem.items() if v > 0]
+            if (
+                len(wing_ranks) == k
+                and all(rem[r] == 1 for r in wing_ranks)
+                and not any(r in seq for r in wing_ranks)
+            ):
                 return {"type": TYPE_11_SERIAL_3_1, "rank": seq[0], "len": k}
 
     # 飞机带双翼 (k*5)
@@ -187,7 +197,14 @@ def get_move_type(env_cards: Sequence[int]) -> Dict[str, int]:
             rem_counts = counts.copy()
             for r in seq:
                 rem_counts[r] -= 3
-            if all(v % 2 == 0 for v in rem_counts.values()) and sum(rem_counts.values()) == 2 * k:
+            # M2: 翼对必须是 k 个各不相同的对子: 不得与飞机本体同点,
+            # 炸弹拆成两个同点对子 (如 [333,444,5555] 误认 55/55 为翼) 不合法
+            wing_ranks = [r for r, v in rem_counts.items() if v > 0]
+            if (
+                len(wing_ranks) == k
+                and all(rem_counts[r] == 2 for r in wing_ranks)
+                and not any(r in seq for r in wing_ranks)
+            ):
                 return {"type": TYPE_12_SERIAL_3_2, "rank": seq[0], "len": k}
 
     return {"type": TYPE_15_WRONG, "rank": 0, "len": 0}
@@ -200,10 +217,14 @@ def can_beat(move: Sequence[int], rival_move: Sequence[int]) -> bool:
         return False
     if not rival_move:
         return m_info["type"] != TYPE_0_PASS
+
+    r_info = get_move_type(rival_move)
+    # M28: 对手牌型非法 (TYPE_15_WRONG) 或为空 (TYPE_0_PASS) 时不可被压制
+    if r_info["type"] in (TYPE_15_WRONG, TYPE_0_PASS):
+        return False
     if m_info["type"] == TYPE_0_PASS:
         return True  # 跟牌阶段允许不出
 
-    r_info = get_move_type(rival_move)
     if r_info["type"] == TYPE_5_KING_BOMB:
         return False
     if m_info["type"] == TYPE_5_KING_BOMB:
@@ -300,16 +321,15 @@ class MovesGenerator:
         seen = set()
         for base in self.gen_serial_triples(exact_triples):
             k = len(base) // 3
+            plane_ranks = set(base)
             rem = self.counts.copy()
             for r in base:
                 rem[r] -= 1
-            pool: List[int] = []
-            for r, c in sorted(rem.items()):
-                pool.extend([r] * c)
-            if len(pool) < k:
+            # M1: 翼为 k 个各不相同的单张, 不得与飞机本体同点, 不得成对
+            wing_ranks = sorted(r for r, c in rem.items() if c >= 1 and r not in plane_ranks)
+            if len(wing_ranks) < k:
                 continue
-            for wings in set(combinations(pool, k)):
-                # 翼里不能出现与飞机本体相同的点数形成四张误拆冲突 (保留常规合法组合)
+            for wings in combinations(wing_ranks, k):
                 full = tuple(sorted(base + list(wings)))
                 if full not in seen:
                     seen.add(full)
@@ -324,10 +344,11 @@ class MovesGenerator:
             rem = self.counts.copy()
             for r in base:
                 rem[r] -= 1
+            # M2: 每点最多一个对子, 炸弹不得拆成两个同点对子当翼
             pair_pool: List[int] = []
             for r, c in sorted(rem.items()):
                 if c >= 2:
-                    pair_pool.extend([r] * (c // 2))
+                    pair_pool.append(r)
             if len(pair_pool) < k:
                 continue
             for pair_ranks in set(combinations(pair_pool, k)):
@@ -362,10 +383,11 @@ class MovesGenerator:
         for q in self.quads:
             rem = self.counts.copy()
             rem[q] -= 4
+            # M2: 每点最多一个对子, 炸弹不得拆成两个同点对子当翼
             pair_pool: List[int] = []
             for r, c in sorted(rem.items()):
                 if c >= 2:
-                    pair_pool.extend([r] * (c // 2))
+                    pair_pool.append(r)
             for pr in set(combinations(pair_pool, 2)):
                 full = tuple(sorted([q, q, q, q, pr[0], pr[0], pr[1], pr[1]]))
                 if full not in seen:
@@ -413,6 +435,10 @@ class CardRules:
         r_type = r_info["type"]
         r_rank = r_info["rank"]
         r_len = r_info["len"]
+
+        # M28: 对手牌型非法 (TYPE_15_WRONG) 或为空 (TYPE_0_PASS) 时无可压制动作, 只能不出
+        if r_type in (TYPE_15_WRONG, TYPE_0_PASS):
+            return [[]]
 
         if r_type == TYPE_5_KING_BOMB:
             return [[]]  # 只能不出

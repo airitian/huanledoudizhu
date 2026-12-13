@@ -4,8 +4,17 @@
 1. kwai/DouZero 官方 LSTM 权重 (baselines/douzero_ADP/*.ckpt, baselines/douzero_WP/*.ckpt)
    - LandlordLstmModel: LSTM(162 -> 128) + MLP(373 + 128 -> 512*5 -> 1)
    - FarmerLstmModel:   LSTM(162 -> 128) + MLP(484 + 128 -> 512*5 -> 1)
-2. 社区 DouZero_Resnet 权重 (文件名含 "resnet" 自动识别)
+2. 社区 DouZero_Resnet 权重 (Vincentzyx/Douzero_Resnet, 见 DouZeroResnetModel 文档)。
+   结构判定以 checkpoint 的 state_dict 键名为准 (见 engine_adapter._infer_architecture),
+   文件名含 "resnet" 不再作为唯一判定依据。
 3. 特征编码严格遵循 kwai/DouZero/douzero/env/env.py (_cards2array 54 维 + 15 手历史 3*54=162 维)。
+
+未验证声明: 本文件所有模型结构均未用真实 .ckpt 逐键核对过 (仓库内无权重文件)。
+LSTM 两模型的参数名与 kwai/DouZero 官方 dmc/models.py 一致 (已通过公开资料核对);
+ResNet 骨架按 DouRN 论文 "以残差块替换 MLP、保留 LSTM" 的第二种结构编写, 参数名
+(input_layer/block1/block2/head) 是本项目自定, 未经真实 ResNet .ckpt 校验。
+engine_adapter 加载时用 strict=False + 缺失/多余键报告 + 探针前向做校验, 缺键即拒载,
+不让随机初始化的参数静默进入对局。
 """
 from __future__ import annotations
 
@@ -126,7 +135,7 @@ def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Seque
             last_action_x, landlord_last, teammate_last,
             landlord_left, teammate_left, bomb_x,
         ))  # 54*7 + 20 + 17 + 15 = 430 -> +54 = 484
-    else:  # landlord_down
+    elif position == "landlord_down":
         landlord_played = cards2array(played_dict.get("landlord", []))
         teammate_played = cards2array(played_dict.get("landlord_up", []))
         landlord_last = cards2array(last_move_dict.get("landlord", []))
@@ -138,6 +147,11 @@ def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Seque
             last_action_x, landlord_last, teammate_last,
             landlord_left, teammate_left, bomb_x,
         ))
+    else:
+        raise ValueError(
+            f"未知的 player_position: {position!r} (应为 landlord / landlord_up / landlord_down), "
+            "拒绝静默按 landlord_down 编码"
+        )
 
     x_batch = np.hstack((np.repeat(x_no_action[np.newaxis, :], num_legal, axis=0), my_action_batch))
 
@@ -147,6 +161,15 @@ def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Seque
 
 
 if HAS_TORCH:
+    def _best_action_index(values: "torch.Tensor") -> "torch.Tensor":
+        """对 forward(return_value=False) 的动作下标做形状鲁棒处理。
+
+        values 可能是 (N, 1) 或 (N,) 两种形状 (取决于调用方是否 squeeze)。
+        旧写法 torch.argmax(x, dim=0)[0] 在 (N,) 上会因 0 维张量不可下标而崩溃。
+        这里先展平成一维再 argmax, 两种形状都返回标量下标张量。
+        """
+        return torch.argmax(values.reshape(-1), dim=0)
+
     class LandlordLstmModel(nn.Module):
         """kwai/DouZero 官方地主 LSTM 模型 (参数名与 state_dict 完全一致)。"""
 
@@ -172,8 +195,7 @@ if HAS_TORCH:
             x = self.dense6(x)
             if return_value:
                 return {"values": x}
-            action = torch.argmax(x, dim=0)[0]
-            return {"action": action, "values": x}
+            return {"action": _best_action_index(x), "values": x}
 
     class FarmerLstmModel(nn.Module):
         """kwai/DouZero 官方农民 LSTM 模型 (参数名与 state_dict 完全一致)。"""
@@ -200,8 +222,7 @@ if HAS_TORCH:
             x = self.dense6(x)
             if return_value:
                 return {"values": x}
-            action = torch.argmax(x, dim=0)[0]
-            return {"action": action, "values": x}
+            return {"action": _best_action_index(x), "values": x}
 
     class _ResBlock(nn.Module):
         def __init__(self, dim: int = 512) -> None:
@@ -215,7 +236,18 @@ if HAS_TORCH:
             return torch.relu(out + x)
 
     class DouZeroResnetModel(nn.Module):
-        """DouZero ResNet 变体基础骨架 (用于加载自定义/ResNet 兼容权重)。"""
+        """DouZero ResNet 变体骨架 (Vincentzyx/Douzero_Resnet 方向, 未经真实 .ckpt 校验)。
+
+        结构依据: DouRN 论文 (arXiv:2403.14102) 的第二种设计 — 保留 LSTM(162 -> 128)
+        处理 15 手历史, 把原 6 层 MLP 替换为"输入投影 + 2 个残差块 + 标量头",
+        总层数与原 MLP 相当。输入维 x_dim 与 LSTM 模型一致 (地主 373 / 农民 484)。
+
+        未验证声明 (M9): 参数名 (input_layer/block1/block2/head, 块内 fc1/fc2)
+        是本项目自定命名, 没有真实 ResNet .ckpt 可逐键核对, 上游仓库的实际键名
+        可能不同。engine_adapter 加载时用 strict=False + 缺失/多余键报告,
+        任何缺键都会拒载并记 E_ENGINE_LOAD, 探针前向也会校验输出形状;
+        在首个真实 .ckpt 成功加载前, 本骨架视为"未验证", 见 RESNET_SKELETON_UNVERIFIED。
+        """
 
         def __init__(self, x_dim: int) -> None:
             super().__init__()
@@ -232,4 +264,17 @@ if HAS_TORCH:
             v = self.head(h)
             if return_value:
                 return {"values": v}
-            return {"action": torch.argmax(v, dim=0)[0], "values": v}
+            return {"action": _best_action_index(v), "values": v}
+else:
+    # B1: 无 torch 时也必须定义这三个名字 (为 None), 否则 engine_adapter 在
+    # import 期即 ImportError, 路由层与测试连收集都无法完成。调用方须先判
+    # HAS_TORCH, 绝不能直接实例化 None。
+    LandlordLstmModel = None  # type: ignore[assignment]
+    FarmerLstmModel = None  # type: ignore[assignment]
+    DouZeroResnetModel = None  # type: ignore[assignment]
+
+
+# M9: ResNet 骨架是否已用真实 .ckpt 校验过。当前为 True(未验证); 只有当某个
+# 真实 ResNet .ckpt 在 engine_adapter 里成功加载 (缺键为 0 且探针前向通过)
+# 后, 才可由人工把这里改为 False 并注明校验用的权重文件名。
+RESNET_SKELETON_UNVERIFIED = True

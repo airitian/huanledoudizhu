@@ -8,9 +8,11 @@
 """
 from __future__ import annotations
 
+from collections import Counter
 from typing import Dict, List, Sequence
 
 from game.card_rules import (
+    MIN_SINGLE_CARDS,
     TYPE_0_PASS,
     TYPE_1_SINGLE,
     TYPE_2_PAIR,
@@ -60,12 +62,10 @@ def choose_rule_move(
         normal = [m for m in non_pass if get_move_type(m)["type"] not in (TYPE_4_BOMB, TYPE_5_KING_BOMB)]
         bombs = [m for m in non_pass if get_move_type(m)["type"] in (TYPE_4_BOMB, TYPE_5_KING_BOMB)]
 
-        # 对手报单 (剩 1-2 张) 时的紧急拦截: 优先用大单顶或果断炸弹
+        # 对手报单 (剩 1-2 张) 时的紧急拦截: 用最小能压过的普通牌,
+        # 避免浪费大牌/炸弹; 无普通牌可压时才考虑炸弹
         if opp_min_left <= 2:
             if normal:
-                # 压单张时尽量顶大防止对手过小单
-                if all(get_move_type(m)["type"] == TYPE_1_SINGLE for m in normal):
-                    return max(normal, key=lambda m: m[0])
                 return min(normal, key=_move_cost)
             if bombs:
                 return min(bombs, key=_move_cost)
@@ -103,5 +103,23 @@ def choose_rule_move(
             return max(non_singles, key=lambda m: (len(m), -get_move_type(m)["rank"]))
         return max(pool, key=lambda m: m[0])
 
-    # 常规自由出牌: 先走最长链减少手数，同长度出点数最小的
-    return max(pool, key=lambda m: (len(m), -get_move_type(m)["rank"]))
+    # 常规自由出牌: 先走最长链减少手数，同长度出点数最小的;
+    # 但不要为了一条长顺把手牌拆得只剩 2/王单张 (无小牌接应必被动),
+    # 有长度接近 (只短一手) 且更稳妥的走法时优先选它
+    def _leaves_only_high_singles(move: Sequence[int]) -> bool:
+        rem = Counter(hand_env)
+        for c in move:
+            rem[c] -= 1
+        rest = [c for c, n in rem.items() for _ in range(n) if n > 0]
+        # 只剩一张 2/王无妨 (一手强单即可走完); 危险的是剩多张互不相连的高单
+        return len(rest) >= 2 and all(c >= 17 for c in rest)  # 17=2, 20=小王, 30=大王
+
+    best = max(pool, key=lambda m: (len(m), -get_move_type(m)["rank"]))
+    if len(best) >= MIN_SINGLE_CARDS and _leaves_only_high_singles(best):
+        safer = [
+            m for m in pool
+            if len(m) >= len(best) - 1 and not _leaves_only_high_singles(m)
+        ]
+        if safer:
+            return max(safer, key=lambda m: (len(m), -get_move_type(m)["rank"]))
+    return best

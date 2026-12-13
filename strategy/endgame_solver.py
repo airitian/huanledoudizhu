@@ -34,6 +34,9 @@ class EndgameResult:
     guaranteed_win: bool
     nodes_visited: int
     elapsed_s: float
+    # M11: 实际跑完评估的世界数 / 采样世界总数; 仅 completed == total 时胜率可采纳
+    completed_worlds: int = 0
+    total_worlds: int = 0
 
 
 class EndgameSolver:
@@ -69,12 +72,22 @@ class EndgameSolver:
         if not legal_moves:
             return None
         if len(legal_moves) == 1:
-            return EndgameResult(list(legal_moves[0]), 1.0, False, 1, time.monotonic() - start)
+            only = list(legal_moves[0])
+            if only and len(only) == len(my_hand_env):
+                # 唯一动作即一手出完, 真必胜
+                return EndgameResult(only, 1.0, True, 1, time.monotonic() - start,
+                                     completed_worlds=1, total_worlds=1)
+            if not only:
+                # M11: 唯一合法动作是让牌, 不是胜利 — 不得返回虚假 win_rate=1.0,
+                # 胜率未知, 交回调用方回落
+                return None
+            # 唯一非空动作未必必胜, 走正常采样评估 (不走捷径)
 
         # 一步必胜捷径
         for m in legal_moves:
             if len(m) == len(my_hand_env):
-                return EndgameResult(list(m), 1.0, True, 1, time.monotonic() - start)
+                return EndgameResult(list(m), 1.0, True, 1, time.monotonic() - start,
+                                     completed_worlds=1, total_worlds=1)
 
         worlds = self._sample_worlds(
             my_role=my_role,
@@ -132,8 +145,17 @@ class EndgameSolver:
 
         if completed_worlds == 0:
             return None
+        # M11: 必须跑完全部采样世界才可按胜率采纳; 超时只跑完一部分时返回 None 回落
+        if completed_worlds != len(worlds):
+            return None
 
-        best_key = max(win_counts.keys(), key=lambda k: (win_counts[k], len(k)))
+        # 平局决胜: 剩余牌最少优先, 其次炸弹用得最少 (不再只比谁出的牌最长)
+        def _tie_key(k: Tuple[int, ...]) -> Tuple[int, int, int]:
+            info = get_move_type(k)
+            is_bomb = 1 if info["type"] in (TYPE_4_BOMB, TYPE_5_KING_BOMB) else 0
+            return (win_counts[k], len(k), -is_bomb)
+
+        best_key = max(win_counts.keys(), key=_tie_key)
         best_wins = win_counts[best_key]
         win_rate = best_wins / completed_worlds
         guaranteed = (best_wins == completed_worlds) and (completed_worlds == len(worlds))
@@ -148,6 +170,8 @@ class EndgameSolver:
             guaranteed_win=guaranteed,
             nodes_visited=total_nodes,
             elapsed_s=round(time.monotonic() - start, 4),
+            completed_worlds=completed_worlds,
+            total_worlds=len(worlds),
         )
 
     def _sample_worlds(
@@ -169,32 +193,45 @@ class EndgameSolver:
         k1 = sorted(known_mingpai_by_role.get(r1, []))
         k2 = sorted(known_mingpai_by_role.get(r2, []))
 
-        # 若其中一个对手已知明牌或剩余为 0，则信息完全确定，只需 1 个确定世界
-        if (k1 and len(k1) == n1) or (k2 and len(k2) == n2) or n1 == 0 or n2 == 0:
-            try:
-                if k1 and len(k1) == n1:
-                    h1 = tuple(k1)
-                    h2 = tuple(CardRules.subtract_cards(unknown_cards_env, k1))
-                elif k2 and len(k2) == n2:
-                    h2 = tuple(k2)
-                    h1 = tuple(CardRules.subtract_cards(unknown_cards_env, k2))
-                elif n1 == 0:
-                    h1, h2 = (), tuple(sorted(unknown_cards_env))
-                else:
-                    h1, h2 = tuple(sorted(unknown_cards_env)), ()
-                return [{my_role: tuple(sorted(my_hand_env)), r1: h1, r2: h2}]
-            except ValueError:
-                pass
+        # M10: 明牌先固定到所属方, 只对剩余未知牌采样; 明牌非法
+        # (不是未知牌子集, 或超张) 时直接返回 [], 不做无约束采样兜底
+        if len(k1) > n1 or len(k2) > n2:
+            return []
+        try:
+            remaining_pool = list(CardRules.subtract_cards(unknown_cards_env, k1))
+            remaining_pool = list(CardRules.subtract_cards(remaining_pool, k2))
+        except ValueError:
+            return []
+        m1 = n1 - len(k1)
+        m2 = n2 - len(k2)
+        if len(remaining_pool) != m1 + m2:
+            return []
 
-        # PIMC 信念采样
-        rng = random.Random(42)
-        pool = list(unknown_cards_env)
+        # 任一家剩余待分配为 0 (含两家皆已确定): 唯一确定世界
+        if m1 == 0 or m2 == 0:
+            return [{
+                my_role: tuple(sorted(my_hand_env)),
+                r1: tuple(sorted(k1 + remaining_pool[:m1])),
+                r2: tuple(sorted(k2 + remaining_pool[m1:])),
+            }]
+
+        # PIMC 信念采样: 只对剩余未知牌采样, 明牌固定不动;
+        # 种子来自对局状态哈希 + 当前时间, 不固定
+        seed = (
+            hash((
+                tuple(sorted(unknown_cards_env)),
+                tuple(sorted(my_hand_env)),
+                n1, n2, tuple(k1), tuple(k2),
+            ))
+            ^ time.time_ns()
+        ) & ((1 << 64) - 1)
+        rng = random.Random(seed)
         worlds: List[Dict[str, Tuple[int, ...]]] = []
         for _ in range(self.pimc_samples):
-            shuffled = list(pool)
+            shuffled = list(remaining_pool)
             rng.shuffle(shuffled)
-            h1 = tuple(sorted(shuffled[:n1]))
-            h2 = tuple(sorted(shuffled[n1 : n1 + n2]))
+            h1 = tuple(sorted(k1 + shuffled[:m1]))
+            h2 = tuple(sorted(k2 + shuffled[m1:m1 + m2]))
             worlds.append({my_role: tuple(sorted(my_hand_env)), r1: h1, r2: h2})
         return worlds
 
@@ -237,7 +274,9 @@ class EndgameSolver:
             return 0, 1
 
         effective_rival = () if (leader == turn or leader is None) else last_move
-        state_key = (turn, hands["landlord"], hands["landlord_up"], hands["landlord_down"], effective_rival, leader)
+        # M11: 置换表键包含剩余搜索深度 — 深度截断值 (depth>=max_depth 返回 0)
+        # 与同局面足深度值不同, 混用会污染剪枝
+        state_key = (turn, hands["landlord"], hands["landlord_up"], hands["landlord_down"], effective_rival, leader, depth)
         if state_key in memo:
             return memo[state_key], 1
 

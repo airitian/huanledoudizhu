@@ -19,7 +19,7 @@
 
 ### 方案红线 (代码级强制约束)
 1. **模式锁定经典场**: `config/strategy.yaml` 写死 `mode: classic`，不保留不洗牌选项；`config_loader.py` 启动即校验。
-2. **TBD 区域不盲猜**: `config/regions.yaml` 已合入 20:9 (2400×1080) 四图实测坐标，5 项未实测 TBD 保持 `null`，启动未标定直接报错。
+2. **TBD 区域不盲猜**: `config/regions.yaml` 已合入 20:9 (2400×1080) 四图实测坐标，6 项未实测 TBD 保持 `null`，启动未标定直接报错。其中 `btn_unhost` 为无人值守启动拦截项：未标定时只允许显式 `--allow-partial-tbd` 启动（此时 HOSTED 恢复禁用，一旦托管即停机）。
 3. **取帧 300ms 红线**: 单帧截屏 > 300ms 自动切流式取帧，永远取最新帧丢弃积压。
 4. **状态不同步禁调深度模型**: 54 张守恒失败或漏看无法唯一反推时，置 `state_synced=False`，本局自动降级纯规则策略，绝不硬凑历史。
 5. **大模型退出在线路径**: 仅 `review.py` 可在结算后异步复盘，密钥只从环境变量 `OPENAI_API_KEY` 读取。
@@ -56,13 +56,40 @@ python -m uiautomator2 init
 pytest -v
 python -m scripts.run_offline_eval --num-states 500
 python main.py --dry-run --max-loops 5
+# 用真实截图目录做脚本帧干跑 (detect->decide->execute, 点击被 stub):
+python main.py --dry-run --dry-run-frames fixtures/frames
 ```
+> 注意：不带 `--dry-run-frames` 的 `--dry-run` 只验证装配与启动，BIDDING / DOUBLING / PLAYING / SETTLEMENT 等阶段均未演练，不得当作全链路通过；离线验收在未放 DouZero 权重时只验收纯规则兜底，不代表 DouZero 出牌质量。
+
+### 3.1 日志: 出问题先查这里
+运行时日志与对局账本分工不同, 详见 [`logs/README.md`](logs/README.md):
+- `logs/app.log` — 运行时文本日志 (控制台同款, 带错误码与查法提示), 5 MB × 5 轮转
+- `logs/app.jsonl` — 结构化日志 (每行一个 JSON, 方便 grep/jq)
+- `logs/games.jsonl` — 对局账本 (每局一行, 只记账不自动学习; 超 50MB 或 1000 局自动轮转)
+- `logs/snapshots/` — 异常快照 (出问题那一刻的截图 + 上下文 JSON)
+
+> **结算结果尚未实现**：当前 detector 不输出结算胜负 / 倍数 / 欢乐豆变化字段，`logs/games.jsonl` 里的 `win` / `net_beans` 为 `null` 表示“结果未知”，不是打平或未输；复盘不得据此做胜负分析。弹窗第 1 层在模板缺失时用 OpenCV 轮廓启发式扫描通用 ×（best-effort，找不到是正常结果，不保证命中）。
+
+```bash
+# 最近 50 条 WARNING 及以上, 每条带错误码与查法提示
+python -m utils.logging_setup --tail 50
+python scripts/tail_logs.py --tail 20 --level ERROR
+
+# 按错误码过滤, 再对照账本与快照定位到那一局/那一帧
+grep E_STATE_DESYNC logs/app.log
+grep <game_id> logs/games.jsonl
+ls -lt logs/snapshots/ | head
+```
+日志级别在 `config/strategy.yaml` 的 `logging` 节调 (`level`/`console_level`, 默认 INFO,
+复现问题时可临时改 DEBUG). 日志已对 `api_key/token/password/secret` 类键值脱敏,
+且 `logs/*.log` 已进 `.gitignore`, 不会进版本库.
 
 ### 4. 分阶段真机实施
 - **阶段一 · 连通性、触控权限与 100 帧测速验收**:
   ```bash
   python -m scripts.verify_env --frames 100
   ```
+  默认做无点击的 u2 触控通道检查（不再点屏幕中心）；另含 5 秒窗口 distinct 新帧验收（窗口内无新帧即失败）。如需一次真实点击测试，加 `--click-test`（只点画布左上角非交互安全点）。
 - **阶段一 · 清零 regions.yaml 的 TBD 标定项并裁剪模板**:
   ```bash
   python -m vision.calibrate --tbd my_played

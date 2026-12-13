@@ -14,7 +14,7 @@ device:
   require_landscape: true
 
 capture:
-  # 采集模式: auto | scrcpy | minicap | u2_screenshot
+  # 采集模式: auto | scrcpy | minicap | u2_screenshot (未知字符串会报 E_CONFIG_INVALID, 不静默回退)
   # auto 模式先测 u2_screenshot 耗时，> max_frame_ms 强制切换流式
   backend: "auto"
   max_frame_ms: 300.0

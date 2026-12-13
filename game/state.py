@@ -18,13 +18,17 @@ from game.card_rules import (
     FULL_DECK_COUNTS,
     TYPE_4_BOMB,
     TYPE_5_KING_BOMB,
+    TYPE_15_WRONG,
     env_to_ranks,
     get_move_type,
     is_valid_card_multiset,
     normalize_rank,
     ranks_to_env,
 )
+from utils.logging_setup import get_logger, log_warning
 from vision.types import DetectionResult
+
+logger = get_logger("game.state")
 
 
 SEAT_ORDER = ("me", "right", "left")  # 欢乐斗地主逆时针出牌: 我 -> 右家(下家) -> 左家(上家) -> 我
@@ -74,6 +78,9 @@ class GameState:
         self.desync_reason: str = ""
         self.repaired_count: int = 0
 
+        # M5: 牌面/记牌器冲突待定 (无张数锚点时等下一帧确认): {seat, visual, diff}
+        self._pending_tracker_conflict: Optional[Dict[str, object]] = None
+
     @property
     def my_role(self) -> str:
         return self.seat_to_role.get("me", "unknown")
@@ -98,7 +105,12 @@ class GameState:
             self.mark_desync("初始化手牌非法")
             return False
 
-        self.my_hand_env = ranks_to_env(my_hand_ranks)
+        # M4: 点数解析异常 -> 置 desync, 不抛 ValueError
+        try:
+            self.my_hand_env = ranks_to_env(my_hand_ranks)
+        except ValueError as e:
+            self.mark_desync(f"初始化手牌点数非法: {e}")
+            return False
         expected_my = 20 if landlord_seat == "me" else 17
         self.num_cards_left = {
             "me": len(self.my_hand_env),
@@ -107,14 +119,26 @@ class GameState:
         }
 
         if bottom_cards_ranks and len(bottom_cards_ranks) == 3 and is_valid_card_multiset(bottom_cards_ranks):
-            self.bottom_cards_env = ranks_to_env(bottom_cards_ranks)
+            try:
+                self.bottom_cards_env = ranks_to_env(bottom_cards_ranks)
+            except ValueError as e:
+                self.mark_desync(f"底牌点数非法: {e}")
+                return False
             self.bottom_cards_locked = True
 
         if tracker_counts is not None:
-            self.last_tracker_counts = {normalize_rank(k): int(v) for k, v in tracker_counts.items()}
+            try:
+                self.last_tracker_counts = {normalize_rank(k): int(v) for k, v in tracker_counts.items()}
+            except (ValueError, TypeError) as e:
+                self.mark_desync(f"记牌器初始读数非法: {e}")
+                return False
 
         if len(self.my_hand_env) != expected_my:
             self.mark_desync(f"初始化手牌张数不符: 期望 {expected_my}, 实测 {len(self.my_hand_env)}")
+            return False
+
+        # M29: 初始化跨表校验 (手牌 + 底牌 / 记牌器每点总数 <= 满副牌)
+        if not self._check_init_deck_consistency():
             return False
 
         if not self.verify_conservation():
@@ -122,6 +146,7 @@ class GameState:
 
         self.state_synced = True
         self.desync_reason = ""
+        logger.info("牌局初始化: role=%s 手牌=%d张 底牌已锁=%s", self.my_role, len(self.my_hand_env), self.bottom_cards_locked)
         return True
 
     def _build_role_mapping(self, landlord_seat: str) -> None:
@@ -141,6 +166,47 @@ class GameState:
         self.seat_to_role = mapping
         self.role_to_seat = {role: seat for seat, role in mapping.items()}
 
+    def _check_init_deck_consistency(self) -> bool:
+        """M29: 初始化跨表校验 — 手牌 + 底牌 (+ 记牌器) 每点总数不得超过满副牌。
+
+        - 我方为地主时底牌已包含在 20 张手牌中, 须为手牌子集;
+        - 我方为农民时手牌 + 地主底牌同点总数不得超限
+          (如手牌 4 张 A + 底牌 [A, A, 8] 共 6 张 A, 必须失败);
+        - 记牌器为两家对手剩余牌 (含地主底牌), 手牌 + 记牌器同点总数不得超限。
+        """
+        hand_counts = Counter(self.my_hand_env)
+        if self.bottom_cards_env:
+            bc = Counter(self.bottom_cards_env)
+            if self.landlord_seat == "me":
+                for c, n in bc.items():
+                    if hand_counts[c] < n:
+                        self.mark_desync(f"初始化越限: 底牌 {env_to_ranks([c])} 不在我方手牌中")
+                        return False
+            else:
+                for c, n in bc.items():
+                    rank = env_to_ranks([c])[0]
+                    if hand_counts[c] + n > FULL_DECK_COUNTS[rank]:
+                        self.mark_desync(
+                            f"初始化越限: 手牌 + 底牌中 {rank} 共 {hand_counts[c] + n} 张 > {FULL_DECK_COUNTS[rank]}"
+                        )
+                        return False
+        if self.last_tracker_counts is not None:
+            try:
+                tracker_env: Counter = Counter()
+                for k, v in self.last_tracker_counts.items():
+                    tracker_env[ranks_to_env([k])[0]] += int(v)
+            except (ValueError, TypeError) as e:
+                self.mark_desync(f"记牌器初始读数非法: {e}")
+                return False
+            for c, n in tracker_env.items():
+                rank = env_to_ranks([c])[0]
+                if hand_counts[c] + n > FULL_DECK_COUNTS[rank]:
+                    self.mark_desync(
+                        f"初始化越限: 手牌 + 记牌器中 {rank} 共 {hand_counts[c] + n} 张 > {FULL_DECK_COUNTS[rank]}"
+                    )
+                    return False
+        return True
+
     def lock_bottom_cards_if_needed(self, bottom_ranks: Sequence[str]) -> bool:
         """首手出牌前一次性锁存底牌，锁存后不再重读 (避免置灰误判)。"""
         if self.bottom_cards_locked:
@@ -152,6 +218,8 @@ class GameState:
         return False
 
     def mark_desync(self, reason: str) -> None:
+        if self.state_synced or self.desync_reason != reason:
+            log_warning(logger, "E_STATE_DESYNC", "状态不同步, 本局降级纯规则: %s", reason)
         self.state_synced = False
         self.desync_reason = reason
 
@@ -159,8 +227,15 @@ class GameState:
         """记牌器帧间差分: 返回两帧之间对手新打出的牌 (env 整数列表)。"""
         if new_tracker is None or self.last_tracker_counts is None:
             return None
+        # M4: 点数解析异常 -> 返回 None, 不抛 ValueError
+        try:
+            norm_new = {normalize_rank(k): int(v) for k, v in new_tracker.items()}
+        except (ValueError, TypeError):
+            return None
+        # M4: 缺任一期望点数键即不可信 (缺键 != 0)
+        if any(r not in norm_new for r in ALL_RANKS):
+            return None
         diff_ranks: List[str] = []
-        norm_new = {normalize_rank(k): int(v) for k, v in new_tracker.items()}
         for r in ALL_RANKS:
             prev = self.last_tracker_counts.get(r, 0)
             curr = norm_new.get(r, 0)
@@ -169,7 +244,10 @@ class GameState:
                 return None
             if prev > curr:
                 diff_ranks.extend([r] * (prev - curr))
-        return ranks_to_env(diff_ranks)
+        try:
+            return ranks_to_env(diff_ranks)
+        except ValueError:
+            return None
 
     def record_play(
         self,
@@ -184,32 +262,55 @@ class GameState:
             self.mark_desync(f"非法出牌座位: {seat}")
             return False
 
-        visual_env = ranks_to_env(played_ranks) if played_ranks else []
+        # M4: 点数解析异常 -> 置 desync, 不抛 ValueError
+        try:
+            visual_env = ranks_to_env(played_ranks) if played_ranks else []
+        except ValueError as e:
+            self.mark_desync(f"出牌点数非法: {e}")
+            return False
         chosen_env = visual_env
         chosen_source = source
+        recon_env: List[int] = []
 
         # 对手出牌时，启用记牌器帧间差分双锚点 (方案第 17 页)
-        if seat != "me" and new_tracker_counts is not None:
-            diff_env = self.compute_tracker_diff(new_tracker_counts)
-            if diff_env is not None:
-                if diff_env != visual_env:
-                    # 差分优先，用张数变化交叉验证
-                    expected_drop = (
-                        self.num_cards_left[seat] - observed_remaining
-                        if observed_remaining is not None
-                        else len(diff_env)
-                    )
-                    if len(diff_env) == expected_drop:
-                        chosen_env = diff_env
-                        chosen_source = "tracker_diff"
-                    elif len(visual_env) == expected_drop:
-                        chosen_env = visual_env
-                    else:
-                        self.mark_desync(
-                            f"对手({seat})牌面识别({visual_env})与记牌器差分({diff_env})及剩余张数({observed_remaining})冲突"
+        if seat != "me":
+            # B9: 本帧无记牌器读数时旧记牌器已过期, 置空以跳过守恒步骤 3,
+            # 否则陈旧记牌器合计必与新剩余张数冲突而误判 desync
+            if new_tracker_counts is None:
+                self.last_tracker_counts = None
+            else:
+                try:
+                    norm_tracker = {normalize_rank(k): int(v) for k, v in new_tracker_counts.items()}
+                except (ValueError, TypeError) as e:
+                    self.mark_desync(f"记牌器读数非法: {e}")
+                    return False
+                if self.last_tracker_counts is None:
+                    # 无基线 (首帧或 B9 置空后): 以本帧为基线, 不做差分仲裁
+                    self.last_tracker_counts = norm_tracker
+                else:
+                    diff_env = self.compute_tracker_diff(new_tracker_counts)
+                    if diff_env is not None:
+                        arb = self._arbitrate_opponent_play(
+                            seat, visual_env, diff_env, observed_remaining, source
                         )
-                        return False
-                self.last_tracker_counts = {normalize_rank(k): int(v) for k, v in new_tracker_counts.items()}
+                        if arb is None:
+                            return False
+                        chosen_env, chosen_source = arb
+                    # 差分不可信 (缺键/读数异常) 时不更新基线, 沿用旧基线等下一帧
+                    if diff_env is not None:
+                        self.last_tracker_counts = norm_tracker
+
+        # M28: 非法牌型 (TYPE_15_WRONG) 拒绝入账, 不写历史;
+        # 但若张数显示有漏看且将走修复路径, 先不判 — 待修复合并后再复核
+        # (动画遮挡下只看到顺子局部 [3,4] 本身不成牌型, 修复补齐后才合法)
+        repair_pending = (
+            seat != "me"
+            and observed_remaining is not None
+            and observed_remaining != self.num_cards_left[seat] - len(chosen_env)
+        )
+        if not repair_pending and chosen_env and get_move_type(chosen_env)["type"] == TYPE_15_WRONG:
+            self.mark_desync(f"拒绝非法牌型入账: seat={seat} cards={chosen_env}")
+            return False
 
         # 校验张数扣减合法性
         if seat == "me":
@@ -230,19 +331,32 @@ class GameState:
                 return False
             self.num_cards_left[seat] -= len(chosen_env)
             if observed_remaining is not None and observed_remaining != self.num_cards_left[seat]:
-                # 发现漏看或多看 -> 尝试反推修复
-                if not self._try_repair_missed_play(seat, observed_remaining, new_tracker_counts):
+                # 发现漏看或多看 -> 尝试反推修复, 修复结果并入当手事件
+                recon = self._try_repair_missed_play(seat, observed_remaining, chosen_env)
+                if recon is None:
+                    return False
+                recon_env = recon
+                chosen_env = list(chosen_env) + list(recon_env)
+                self.num_cards_left[seat] = observed_remaining
+                # M28: 合并后复核牌型合法性
+                if get_move_type(chosen_env)["type"] == TYPE_15_WRONG:
+                    self.mark_desync(f"漏看修复合并后牌型非法: seat={seat} cards={chosen_env}")
                     return False
 
         # 更新炸弹计数与历史
         m_type = get_move_type(chosen_env)["type"]
         if m_type in (TYPE_4_BOMB, TYPE_5_KING_BOMB):
             self.bomb_num += 1
+        elif recon_env and get_move_type(recon_env)["type"] in (TYPE_4_BOMB, TYPE_5_KING_BOMB):
+            # M3: 修复补回的部分本身就是炸弹 (合并后未必仍是炸弹牌型)
+            self.bomb_num += 1
 
         role = self.seat_to_role.get(seat, "unknown")
         self.play_history.append(PlayEvent(seat=seat, role=role, cards_env=chosen_env, source=chosen_source))
         self.played_by_seat[seat].extend(chosen_env)
-        self.last_move_by_seat[seat] = list(chosen_env)
+        # 不出 (pass) 不覆盖该座上一手真实出牌, 供 last_move_dict / 牌权判断使用
+        if chosen_env:
+            self.last_move_by_seat[seat] = list(chosen_env)
 
         # 同步扣除明牌已知集合
         if seat in self.mingpai_by_seat and self.mingpai_by_seat[seat]:
@@ -254,36 +368,112 @@ class GameState:
 
         return self.verify_conservation()
 
+    def _arbitrate_opponent_play(
+        self,
+        seat: str,
+        visual_env: List[int],
+        diff_env: List[int],
+        observed_remaining: Optional[int],
+        source: str,
+    ) -> Optional[Tuple[List[int], str]]:
+        """对手出牌双锚点仲裁, 返回 (chosen_env, chosen_source), 无法裁决时返回 None。
+
+        - 两锚点一致 -> 采信并清除待定冲突;
+        - 有张数锚点时按张数差裁决, 两锚点皆不符 -> desync;
+        - M5: 无张数锚点时不擅自采信任一锚点, 首帧挂起待定冲突等下一帧确认,
+          次帧任一锚点与待定记录一致即采信, 两锚点皆不一致 -> desync。
+        """
+        if diff_env == visual_env:
+            self._clear_pending_conflict(seat)
+            return visual_env, source
+        if observed_remaining is not None:
+            expected_drop = self.num_cards_left[seat] - observed_remaining
+            if len(diff_env) == expected_drop:
+                self._clear_pending_conflict(seat)
+                return diff_env, "tracker_diff"
+            if len(visual_env) == expected_drop:
+                self._clear_pending_conflict(seat)
+                return visual_env, source
+            self.mark_desync(
+                f"对手({seat})牌面识别({visual_env})与记牌器差分({diff_env})及剩余张数({observed_remaining})冲突"
+            )
+            return None
+        pending = self._pending_tracker_conflict
+        if pending is not None and pending.get("seat") == seat:
+            if pending.get("diff") == diff_env:
+                self._pending_tracker_conflict = None
+                return diff_env, "tracker_diff"
+            if pending.get("visual") == visual_env:
+                self._pending_tracker_conflict = None
+                return visual_env, source
+            self._pending_tracker_conflict = None
+            self.mark_desync(f"对手({seat})连续两帧牌面/记牌器冲突且互不一致, 降级纯规则")
+            return None
+        self._pending_tracker_conflict = {"seat": seat, "visual": list(visual_env), "diff": list(diff_env)}
+        logger.warning(
+            "对手(%s)牌面识别与记牌器差分冲突且无张数锚点, 等待下一帧确认: visual=%s diff=%s",
+            seat, visual_env, diff_env,
+        )
+        return None
+
+    def _clear_pending_conflict(self, seat: str) -> None:
+        if self._pending_tracker_conflict is not None and self._pending_tracker_conflict.get("seat") == seat:
+            self._pending_tracker_conflict = None
+
     def _try_repair_missed_play(
         self,
         seat: str,
         observed_remaining: int,
-        new_tracker_counts: Optional[Dict[str, int]],
-    ) -> bool:
-        """漏看一手时的唯一反推修复 (方案第 25 页): 反推不出立刻降级，绝不硬凑历史。"""
+        played_env: Sequence[int],
+    ) -> Optional[List[int]]:
+        """漏看一手时的唯一反推修复 (方案第 25 页): 反推不出立刻降级, 绝不硬凑历史。
+
+        M3: 只与本座可归属的未知牌比较 — 仅当另一家对手已空牌 (剩余未知牌
+        可唯一归属本座) 时才反推, 否则直接 desync; 返回补回的牌 (由调用方
+        并入当手唯一 PlayEvent), 本函数不写历史、只返回修复牌。
+        """
         delta = self.num_cards_left[seat] - observed_remaining
         if delta <= 0:
             self.mark_desync(f"对手({seat})张数异常: 账本 {self.num_cards_left[seat]}, 观测 {observed_remaining}")
-            return False
+            return None
 
-        # 情况 1: 剩余未知牌库总数恰好等于漏看张数，唯一确定
-        unknown_pool = self.get_unknown_cards_env()
-        if len(unknown_pool) == delta:
-            self.num_cards_left[seat] = observed_remaining
-            self.played_by_seat[seat].extend(unknown_pool)
-            self.play_history.append(
-                PlayEvent(seat=seat, role=self.seat_to_role.get(seat, "unknown"), cards_env=unknown_pool, source="reconstructed")
+        other = "left" if seat == "right" else "right"
+        if self.num_cards_left[other] != 0:
+            self.mark_desync(
+                f"漏看对手({seat}) {delta} 张牌, 另一家({other})仍剩 {self.num_cards_left[other]} 张, "
+                "未知牌无法唯一归属本座, 本局降级纯规则"
             )
-            self.repaired_count += 1
-            return self.verify_conservation()
+            return None
 
-        # 情况 2: 无法唯一反推 -> 严禁猜测，直接降级纯规则
-        self.mark_desync(f"漏看对手({seat}) {delta} 张牌且无法唯一反推，本局降级纯规则")
-        return False
+        # 另一家已空牌: 全部未知牌皆属本座; 扣除本手已见牌后剩余者即漏看部分
+        pool = Counter(self.get_unknown_cards_env())
+        for c in played_env:
+            if pool[c] <= 0:
+                self.mark_desync(f"漏看修复异常: 本手已见牌 {c} 不在未知牌库中")
+                return None
+            pool[c] -= 1
+        attributable = sorted(c for c, cnt in pool.items() for _ in range(cnt))
+        if len(attributable) != delta:
+            self.mark_desync(
+                f"漏看对手({seat}) {delta} 张牌, 可归属未知牌 {len(attributable)} 张, 无法唯一反推, 本局降级纯规则"
+            )
+            return None
+
+        self.repaired_count += 1
+        logger.info("漏看一手已唯一反推修复: seat=%s 补 %s", seat, attributable)
+        return attributable
 
     def resync_from_frame(self, det: DetectionResult) -> bool:
-        """托管解除或异常恢复后的状态重同步: 先对齐当前帧手牌与张数，对不齐则明确降级。"""
-        new_hand = ranks_to_env([c.rank for c in det.my_hand]) if det.my_hand else []
+        """托管解除或异常恢复后的状态重同步 (M29 真实重同步):
+        用当前帧对齐我方手牌/各家张数/明牌/记牌器, 再跑 54 张守恒; 通过则
+        恢复 state_synced 并清除旧 desync 标记与待定冲突, 不通过则保持
+        desync 走纯规则。守恒本身可兜底历史缺口: 托管代打会使总数 != 54。
+        """
+        try:
+            new_hand = ranks_to_env([c.rank for c in det.my_hand]) if det.my_hand else []
+        except ValueError as e:
+            self.mark_desync(f"重同步时手牌点数非法: {e}")
+            return False
         if not new_hand:
             self.mark_desync("重同步时未识别到我方手牌")
             return False
@@ -296,20 +486,44 @@ class GameState:
         if det.right_count is not None:
             self.num_cards_left["right"] = det.right_count
         if det.left_mingpai:
-            self.mingpai_by_seat["left"] = ranks_to_env([c.rank for c in det.left_mingpai])
+            try:
+                self.mingpai_by_seat["left"] = ranks_to_env([c.rank for c in det.left_mingpai])
+            except ValueError as e:
+                self.mark_desync(f"重同步时明牌点数非法: {e}")
+                return False
 
-        # 托管期间系统替我出牌会导致历史缺失 -> 按方案第 25 页，除非守恒且账本可对齐，否则置 state_synced=False 走纯规则打完本局
+        # 从当前帧重建记牌器基线 (无读数时置空, 跳过守恒步骤 3)
+        if det.tracker_counts is not None:
+            try:
+                self.last_tracker_counts = {normalize_rank(k): int(v) for k, v in det.tracker_counts.items()}
+            except (ValueError, TypeError) as e:
+                self.mark_desync(f"重同步时记牌器读数非法: {e}")
+                return False
+        else:
+            self.last_tracker_counts = None
+        self._pending_tracker_conflict = None
+
         if not self.verify_conservation():
             return False
-        self.mark_desync("托管/异常后历史存在断层，本局降级纯规则直至下局重新初始化")
-        return False
+        self.state_synced = True
+        self.desync_reason = ""
+        logger.info("重同步成功: 已恢复同步, 手牌 %d 张", len(new_hand))
+        return True
 
     def verify_conservation(self) -> bool:
         """54 张守恒核心校验 (方案第 17 页)。"""
-        # 1. 每类点数未超限 (我方手牌 + 三家已出牌 <= 满副牌)
+        # 1. 每类点数未超限 (我方手牌 + 三家已出牌 [+ 已锁底牌] <= 满副牌)
         known_counts = Counter(self.my_hand_env)
         for s in ("me", "left", "right"):
             known_counts.update(self.played_by_seat[s])
+        # M29: 地主为对手且地主尚未出过牌时, 已锁底牌计入已知牌
+        # (底牌在地主手中未出; 地主一旦出过牌, 底牌是否已出不可分辨, 不再计入防重复)
+        if (
+            self.bottom_cards_locked
+            and self.landlord_seat in ("left", "right")
+            and not self.played_by_seat[self.landlord_seat]
+        ):
+            known_counts.update(self.bottom_cards_env)
 
         for r, max_cnt in FULL_DECK_COUNTS.items():
             env_val = ranks_to_env([r])[0]

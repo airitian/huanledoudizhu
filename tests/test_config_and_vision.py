@@ -9,7 +9,7 @@ from vision.detector_opencv import OpenCVDetector
 def test_config_enforces_classic_and_tbd_null():
     cfg = load_config("config")
     assert cfg.strategy["mode"] == "classic"
-    # 5 项 TBD 必须如实为 null，require 时报错
+    # 6 项 TBD 必须如实为 null，require 时报错
     tbd = set(cfg.regions.list_tbd())
     assert {"my_played", "opp_landlord_badge", "card_selected_offset_y", "btn_doubling", "btn_unhost", "btn_continue"} <= tbd
     with pytest.raises(MissingCalibrationError):
@@ -24,7 +24,8 @@ def test_canvas_notch_cropping_and_opencv_detector_smoke():
     bounds = detect_game_canvas(frame)
     assert bounds.x1 == 80 and bounds.x2 == 2320
 
+    # 模板库为空时检测器构造即 fail-fast (审计 B2/M19 修复后的设计行为),
+    # 不再静默返回空检测结果。
     cfg = load_config("config")
-    det = OpenCVDetector(cfg.regions, cfg.strategy["vision"]).detect(frame[:, 80:2320])
-    assert det.frame_size == (2240, 1080)
-    assert det.landlord_seat == "unknown"
+    with pytest.raises(RuntimeError):
+        OpenCVDetector(cfg.regions, cfg.strategy["vision"])
