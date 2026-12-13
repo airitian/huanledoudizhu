@@ -1,0 +1,115 @@
+# 策略层、视觉参数与运行预算配置
+# 规则红线:
+# 1. mode 已写死为 classic (经典洗牌模式)，不保留不洗牌选项。
+# 2. 在线路径禁止任何大模型调用; review 段仅用于局后异步复盘，密钥只从环境变量读取。
+# 3. 日志只记账不自动学习，所有阈值调整须人工审核后修改本文件。
+
+mode: "classic"
+
+vision:
+  # 第一阶段使用 opencv，第二阶段完成训练后可切为 yolo
+  detector: "opencv"
+  # OpenCV 模式选项:
+  # - split_28: 28 类红黑角标独立模板 (推荐默认)
+  # - binary_15: 自适应二值化/Canny 边缘后合并为 15 类形状模板 (阶段一实测对比备选)
+  opencv_mode: "split_28"
+  # 手牌与出牌区尺度比约 0.55x:
+  # - dual_templates: 手牌与出牌区使用独立两套模板 (默认)
+  # - rescale_played: 将出牌区 ROI 放大 1.81x 后复用手牌模板
+  played_scale_mode: "dual_templates"
+  played_rescale_factor: 1.814
+  match_threshold: 0.80
+  button_threshold: 0.78
+  digit_threshold: 0.82
+  min_frame_confidence: 0.75
+  # 连续两帧一致确认 (防炸弹/顺子动画中间帧)
+  opponent_confirm_frames: 2
+  # 动画静止检测帧间相似度阈值 (SSIM / normalized diff)
+  animation_stable_threshold: 0.96
+  yolo:
+    weights_path: "models/yolo_cards_28.pt"
+    conf_threshold: 0.55
+    iou_threshold: 0.45
+    device: "auto"
+
+timing:
+  # 单回合耗时硬预算 (秒)
+  turn_hard_limit_s: 4.0
+  turn_target_s: 2.0
+  engine_timeout_s: 0.5
+  bid_timeout_s: 0.2
+  # 倒计时低于该秒数时跳过残局深搜与第二轮纠正，直接按基座/规则出牌
+  low_countdown_fast_s: 5
+  # 农民加倍观察队友表态延迟
+  farmer_double_wait_s: 1.5
+  # 托管自动解除目标上限
+  unhost_target_s: 3.0
+  # 未知弹窗与画面静止看门狗阈值
+  watchdog_stuck_s: 15.0
+  # 主循环最小轮询间隔 (流式取帧下仅作 CPU 让渡)
+  loop_sleep_s: 0.03
+
+engine:
+  # 一期主力基线: douzero (支持标准 LSTM 与 ResNet 权重)
+  # 二期核实候选: perfectdou | alphadou (经统一 engine_adapter 接入)
+  primary: "douzero"
+  device: "auto"  # auto | cpu | cuda:0
+  douzero:
+    # 若文件名包含 "resnet" 将自动切换为 ResNet 网络结构 (与 DouZero_For_HLDDZ_FullAuto 一致)
+    # 可填 baselines/douzero_ADP/landlord.ckpt 或 baselines/resnet_landlord.ckpt
+    model_paths:
+      landlord: "models/douzero/landlord.ckpt"
+      landlord_up: "models/douzero/landlord_up.ckpt"
+      landlord_down: "models/douzero/landlord_down.ckpt"
+  perfectdou:
+    enabled: false
+    ipc_endpoint: "http://127.0.0.1:18080/act"  # WSL2 / Docker 跨进程服务地址
+    timeout_s: 0.45
+  alphadou:
+    enabled: false
+    weights_dir: "models/alphadou"
+
+bid_double:
+  # 经典场静态阈值 (源自 DouZero_For_HLDDZ_FullAuto data.json，仅保留 classic)
+  call_threshold: 0.20          # 没人叫过 > 0.2 叫地主
+  rob_threshold: 0.40           # 有人叫过 >= 0.4 抢地主
+  rerob_threshold: 0.50         # 自己叫过被抢 > 0.5 再抢
+  mingpai_threshold: 1.50       # 仅地主局前分超过 1.5 时考虑明牌
+  # 加倍与超级加倍 EV 阈值
+  landlord_double_ev: 0.35
+  landlord_super_double_ev: 0.85
+  farmer_double_ev: 0.30
+  farmer_super_double_ev: 0.80
+  # 可选加载 DouZero_For_HLDDZ_FullAuto 预训练网络权重 (缺文件时自动走内置经典 EV 评分模型)
+  bid_weights_path: "models/douzero/bid_weights.pkl"
+  landlord_pre_weights_path: "models/douzero/landlord_weights.pkl"
+  farmer_pre_weights_path: "models/douzero/farmer_weights.pkl"
+
+endgame:
+  enabled: true
+  # 总剩余牌数 <= 阈值 或 存在明牌且手牌较少时触发残局算杀
+  max_total_left: 16
+  max_my_cards: 9
+  solver_timeout_s: 1.5
+  pimc_samples: 6
+  max_depth: 18
+
+execution:
+  # 选牌后最多纠正次数 (防智能选牌死循环)
+  max_select_corrections: 2
+  # 阶段三未完成全部 TBD 标定时，允许 --allow-partial-tbd 仅在人工进房调试
+  strict_tbd_check: true
+
+logging:
+  ledger_path: "logs/games.jsonl"
+  snapshots_dir: "logs/snapshots"
+  save_exception_snapshots: true
+
+review:
+  # 严禁进入在线决策，仅在 SETTLEMENT 结算后可选异步执行
+  enabled: false
+  model: "gpt-4o-mini"
+  temperature: 0.2
+  # API Key 与 Base URL 严禁写入配置文件，只读环境变量 OPENAI_API_KEY / OPENAI_BASE_URL
+  api_key_env: "OPENAI_API_KEY"
+  base_url_env: "OPENAI_BASE_URL"

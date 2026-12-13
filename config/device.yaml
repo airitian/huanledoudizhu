@@ -1,0 +1,42 @@
+# 设备与高速采集配置 (阶段一验收参数)
+device:
+  # ADB 设备序列号，留空自动连接唯一在线设备 (多设备时必填)
+  serial: ""
+  # 欢乐斗地主安卓包名 (腾讯版常见包名，可用 adb shell dumpsys window | grep mCurrentFocus 核实)
+  app_package: "com.qqgame.hlddz"
+  # 参考标定分辨率 (20:9 新版 UI 实机 2400x1080)
+  reference_resolution: [2400, 1080]
+  # 有效游戏画布归一化边界 [x1, y1, x2, y2]，启动时自动剔除刘海/挖孔黑边
+  canvas_bounds:
+    auto_detect: true
+    manual_override: null  # 例如 [0.0, 0.0, 1.0, 1.0]
+  # 屏幕方向校验 (斗地主为横屏)
+  require_landscape: true
+
+capture:
+  # 采集模式: auto | scrcpy | minicap | u2_screenshot
+  # auto 模式先测 u2_screenshot 耗时，> max_frame_ms 强制切换流式
+  backend: "auto"
+  max_frame_ms: 300.0
+  target_frame_ms: 50.0
+  benchmark_samples: 10
+  # scrcpy 流式参数 (需安装 scrcpy 或 scrcpy-client / adbutils)
+  scrcpy:
+    max_width: 1200       # 缩放宽度以压低解码耗时 (<50ms)，坐标始终归一化不受影响
+    bitrate: 4000000
+    max_fps: 20
+  # minicap 端口配置 (备选流式方案)
+  minicap:
+    host: "127.0.0.1"
+    port: 1717
+
+click:
+  # 所有业务代码禁止裸点击，统一走 Jitter 随机化
+  jitter_px: [5, 12]
+  delay_ms: [80, 180]
+  # 回合思考随机停顿区间 (受单回合 4.0s 硬上限约束)
+  think_delay_ms: [180, 420]
+  # 连打防风控与防过热节律
+  session:
+    max_games_per_burst: [8, 15]
+    rest_seconds_between_bursts: [120, 300]

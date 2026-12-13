@@ -1,0 +1,22 @@
+# 第 1 层: 设备与高速取帧 (安卓)
+uiautomator2>=3.2.0
+adbutils>=2.7.0
+# scrcpy-client 用于流式低延迟取帧 (<50ms); 若环境编译困难可改用 minicap 并在 config/device.yaml 切换
+scrcpy-client>=0.3.0
+
+# 第 2 层: 视觉识别 (OpenCV 第一阶段零训练主力)
+opencv-python>=4.9.0
+numpy>=1.26.0
+Pillow>=10.2.0
+
+# 第 4 层: 强基座 DouZero / DouZero_Resnet 推理
+torch>=2.1.0
+
+# 配置与日志
+PyYAML>=6.0.1
+
+# 可选局后复盘 (严禁用于在线决策)
+openai>=1.30.0
+
+# 测试工具
+pytest>=8.0.0

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "huanledoudizhu"
+version = "0.2.2"
+description = "Android 欢乐斗地主 (经典洗牌模式) AI 自动打牌系统: 流式取帧 + OpenCV/YOLO + 54张守恒 + EV叫牌 + DouZero + 残局算杀"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
