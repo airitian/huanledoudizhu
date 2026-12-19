@@ -1,0 +1,10 @@
+review_00.png | hand_000.png | 18
+review_00.png | hand_001.png | 18
+review_00.png | hand_002.png | 18
+review_00.png | hand_003.png | 20
+review_01.png | hand_004.png | 19
+review_01.png | hand_005.png | 14
+review_01.png | hand_006.png | 13
+review_01.png | hand_007.png | 15
+review_02.png | hand_008.png | 14
+review_02.png | hand_009.png | 15

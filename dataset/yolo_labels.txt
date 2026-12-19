@@ -1,0 +1,63 @@
+# 每张图一行: 文件名 | 点数序列(从左到右,空格分隔)
+# 点数用: 3-10 J Q K A 2 SJ(小王) BJ(大王); - = 误检框; ? = 待确认
+# 红黑程序自动判，本文件只填点数
+hand_000.png | BJ SJ K 10 10 10 10 9 7 7 6 6 5 5 5 3 3 -
+hand_001.png | BJ SJ K 10 10 10 10 9 7 7 6 6 5 5 5 3 3 -
+hand_002.png | 2 A A K Q J 10 9 8 6 5 5 4 4 5 3 - -
+hand_003.png | A A A K Q J 10 9 8 8 6 6 5 5 4 4 5 3 - -
+hand_004.png | A A A K Q J 10 9 8 8 6 6 5 5 4 4 5 3 -
+hand_005.png | 2 A A A K Q J 10 9 8 8 6 5 -
+hand_006.png | 2 A A A K J 10 9 8 8 6 5 -
+hand_007.png | 2 A A A K Q J 10 9 8 8 6 5 - -
+hand_008.png | 2 A A A K Q J 10 9 8 8 6 5 -
+hand_009.png | 2 A A A K Q J 10 9 8 8 6 5 - -
+hand_010.png | 2 A A A K Q J 10 9 8 8 6 5 - -
+hand_011.png | 2 A A A 8 8 6 5 - - - - -
+hand_012.png | 2 A A A 8 8 6 5 - - - -
+hand_013.png | 2 A A A 8 8 6 5 - - - -
+hand_014.png | - K K Q Q Q Q J 10 8 7 7 6 5 4 -
+hand_015.png | 2 K K Q Q Q Q J - 10 8 7 6 7 6 5 5 4 - -
+hand_016.png | 2 K K Q Q Q Q J - 10 8 7 6 7 6 5 5 4 - -
+hand_017.png | 2 K K Q Q Q Q J - 10 8 7 6 7 6 5 5 4 -
+hand_018.png | 2 K K Q Q Q Q J 10 8 7 6 7 6 5 5 -
+hand_019.png | 2 K K Q Q Q Q J - 10 8 7 6 7 6 5 5 -
+hand_020.png | 2 K K Q Q Q Q J - 10 8 7 6 7 6 5 5 -
+hand_021.png | 2 2 K K Q Q Q Q J 10 7 6 7 6 5 5 -
+hand_022.png | 2 2 K K Q Q Q Q J 10 7 6 7 6 5 5 -
+hand_023.png | - 2 K K Q Q Q Q J 10 7 6 7 6 5 5 -
+hand_024.png | - 2 K K Q Q Q Q J 10 7 6 7 6 5 5 -
+hand_025.png | - 2 K K Q Q Q Q J 7 6 7 6 5 5 -
+hand_026.png | - K K Q Q Q Q J 7 6 7 6 5 5 -
+hand_027.png | BJ - 2 K K Q Q Q Q J 5 5 -
+hand_028.png | BJ - 2 K K Q - Q 6 J 5 5 - -
+hand_029.png | BJ - 2 K K J 5 5 - - - -
+hand_030.png | BJ SJ 2 K K J - - - - - -
+hand_031.png | 2 K 8 3 BJ - 7 K K 6 - - - -
+hand_032.png | - K K K Q Q Q K 10 8 8 8 7 6 3 3 -
+hand_033.png | - K K K Q Q Q K 10 8 8 8 7 6 3 3 -
+hand_034.png | - - K K K Q Q Q K 10 8 8 8 7 6 - 3 3 -
+hand_035.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 3 3 -
+hand_036.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 3 - -
+hand_037.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 -
+hand_038.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 -
+hand_039.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 -
+hand_040.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 -
+hand_041.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 - -
+hand_042.png | A A K K K Q Q Q K 10 8 8 8 7 6 4 -
+hand_043.png | - A K K K Q Q Q K 10 7 6 -
+hand_044.png | - A A K K K Q Q Q K 10 7 6 - -
+hand_045.png | - A A K K K Q - - K 10 7 6 - -
+hand_046.png | - 2 2 A K J J K 10 10 10 9 10 9 4 4 -
+hand_047.png | 2 A K J J K 10 10 10 9 10 9 7 7 6 4 4 -
+hand_048.png | 2 A K J J K 10 10 10 9 10 9 7 7 6 4 4 -
+hand_049.png | 2 A K J J K 10 10 10 9 10 9 7 6 6 4 4 -
+hand_050.png | 2 2 A K J J K 10 10 10 9 10 9 7 4 4 - -
+hand_051.png | 2 2 A K J J K 10 10 10 9 10 9 7 4 4 - -
+hand_052.png | 2 2 A K J J K 10 10 10 9 9 9 7 4 4 - -
+hand_053.png | 2 2 A K J J K 10 10 10 9 9 9 - 4 4 - -
+hand_054.png | - 2 2 A K J J K 10 10 10 4 4 -
+hand_055.png | BJ - 2 2 A K J J K 10 10 10 - -
+hand_056.png | BJ - 2 2 A K J J K 10 10 10 - -
+hand_057.png | BJ - 2 2 A K K 10 10 10 - -
+hand_058.png | - BJ - - K K 10 10 10 - - -
+hand_059.png | BJ - - K 10 10 10 10 - - - -

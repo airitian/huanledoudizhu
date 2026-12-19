@@ -1,0 +1,19 @@
+path: C:\Users\Administrator\WorkBuddy\2026-12-13-19-35-57\huanledoudizhu\dataset\yolo15
+train: images/train
+val: images/val
+names:
+  0: '3'
+  1: '4'
+  2: '5'
+  3: '6'
+  4: '7'
+  5: '8'
+  6: '9'
+  7: '10'
+  8: J
+  9: Q
+  10: K
+  11: A
+  12: '2'
+  13: SJ
+  14: BJ

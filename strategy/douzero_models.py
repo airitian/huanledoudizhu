@@ -160,6 +160,67 @@ def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Seque
     return z_batch, x_batch
 
 
+def _resnet_action_seq(sequence: Sequence[Sequence[int]], length: int = 32) -> np.ndarray:
+    """上游 _get_obs_resnet 的历史动作编码: 最近 32 手倒序、前补 -1 占位。"""
+    seq = [list(s) for s in sequence[-length:]][::-1]
+    if len(seq) < length:
+        seq = [[] for _ in range(length - len(seq))] + seq
+    arr = np.ones((length, 54), dtype=np.float32) * -1.0
+    for row, cards in enumerate(seq):
+        if cards:
+            arr[row, :] = cards2array(cards)
+    return arr
+
+
+def encode_douzero_resnet_obs(
+    infoset: Dict[str, object], legal_actions: Sequence[Sequence[int]],
+) -> Tuple[np.ndarray, np.ndarray]:
+    """生成 DouZero_For_HLDDZ_FullAuto ResNet 权重所需的 (z_batch, x_batch)。
+
+    对齐上游 douzero/env/env.py::_get_obs_resnet + dmc/models.py::ResnetModel:
+    z_batch: (num_legal, 40, 54) —— 第 0 行是当前候选动作, 后 39 行是局面
+             (剩余牌数 one-hot 1 行 + 6 组牌面 54 维 6 行 + 32 手历史)
+    x_batch: (num_legal, 15) —— bid_info(12) + multiply_info(3), 与动作无关。
+
+    注意: 项目 game/state.py 目前不提供 bid_info / multiply_info, 这里按
+    "未知信息" 置零 (上游 x 只是重复 4 次拼到卷积特征后, 不影响 z 主干)。
+    若 infoset 后续补上这两个字段, 会自动改用真实值并做维度校验。
+    """
+    num_legal = len(legal_actions)
+    played_dict: Dict[str, List[int]] = infoset.get("played_cards", {})  # type: ignore[assignment]
+    num_left_dict: Dict[str, int] = infoset.get("num_cards_left_dict", {})  # type: ignore[assignment]
+
+    num_cards_left = np.hstack((
+        get_one_hot_array(int(num_left_dict.get("landlord", 20)), 20),
+        get_one_hot_array(int(num_left_dict.get("landlord_up", 17)), 17),
+        get_one_hot_array(int(num_left_dict.get("landlord_down", 17)), 17),
+    ))
+    card_rows = [
+        cards2array(infoset.get("player_hand_cards", [])),   # type: ignore[arg-type]
+        cards2array(infoset.get("other_hand_cards", [])),    # type: ignore[arg-type]
+        cards2array(infoset.get("three_landlord_cards", [])),  # type: ignore[arg-type]
+        cards2array(played_dict.get("landlord", [])),
+        cards2array(played_dict.get("landlord_up", [])),
+        cards2array(played_dict.get("landlord_down", [])),
+    ]
+    z_base = np.vstack([num_cards_left[np.newaxis, :]] + [r[np.newaxis, :] for r in card_rows] + [_resnet_action_seq(infoset.get("card_play_action_seq", []))])  # type: ignore[arg-type]
+    if z_base.shape != (39, 54):
+        raise ValueError(f"ResNet 局面编码形状异常: {z_base.shape}, 期望 (39, 54)")
+
+    z_batch = np.zeros((num_legal, 40, 54), dtype=np.float32)
+    for i, action in enumerate(legal_actions):
+        z_batch[i, 0, :] = cards2array(action)
+        z_batch[i, 1:, :] = z_base
+
+    bid_info = np.asarray(infoset.get("bid_info", np.zeros(12, dtype=np.float32)), dtype=np.float32).flatten()
+    mul_info = np.asarray(infoset.get("multiply_info", np.zeros(3, dtype=np.float32)), dtype=np.float32).flatten()
+    if bid_info.size != 12 or mul_info.size != 3:
+        raise ValueError(f"ResNet x 特征维度异常: bid_info={bid_info.size}(期望12), multiply_info={mul_info.size}(期望3)")
+    x_no_action = np.hstack((bid_info, mul_info))
+    x_batch = np.repeat(x_no_action[np.newaxis, :], num_legal, axis=0).astype(np.float32)
+    return z_batch, x_batch
+
+
 if HAS_TORCH:
     def _best_action_index(values: "torch.Tensor") -> "torch.Tensor":
         """对 forward(return_value=False) 的动作下标做形状鲁棒处理。
@@ -265,6 +326,72 @@ if HAS_TORCH:
             if return_value:
                 return {"values": v}
             return {"action": _best_action_index(v), "values": v}
+
+    class _HlddzBasicBlock(nn.Module):
+        """上游 dmc/models.py::BasicBlock (Conv1d 残差块), 键名须逐字一致。"""
+        expansion = 1
+
+        def __init__(self, in_planes: int, planes: int, stride: int = 1) -> None:
+            super().__init__()
+            self.conv1 = nn.Conv1d(in_planes, planes, kernel_size=3, stride=stride, padding=1, bias=False)
+            self.bn1 = nn.BatchNorm1d(planes)
+            self.conv2 = nn.Conv1d(planes, planes, kernel_size=3, stride=1, padding=1, bias=False)
+            self.bn2 = nn.BatchNorm1d(planes)
+            self.shortcut = nn.Sequential()
+            if stride != 1 or in_planes != self.expansion * planes:
+                self.shortcut = nn.Sequential(
+                    nn.Conv1d(in_planes, self.expansion * planes, kernel_size=1, stride=stride, bias=False),
+                    nn.BatchNorm1d(self.expansion * planes),
+                )
+
+        def forward(self, x):
+            out = torch.relu(self.bn1(self.conv1(x)))
+            out = self.bn2(self.conv2(out))
+            out += self.shortcut(x)
+            return torch.relu(out)
+
+    class HlddzResnetModel(nn.Module):
+        """上游 DouZero_For_HLDDZ_FullAuto 的真实 ResNet 出牌网 (已用真实 .ckpt 逐键校验)。
+
+        与本项目自定的 DouZeroResnetModel 不同: 上游把 z(40x54) 当作一维
+        "图像" 走 Conv1d 残差主干, 再把 15 维 bid/multiply 特征重复 4 次拼到
+        展平特征后接 4 层 MLP。参数名 conv1/bn1/layer1-3/linear1-4 与
+        baselines/resnet/resnet_*.ckpt 完全一致。
+        """
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.in_planes = 80
+            self.conv1 = nn.Conv1d(40, 80, kernel_size=3, stride=2, padding=1, bias=False)
+            self.bn1 = nn.BatchNorm1d(80)
+            self.layer1 = self._make_layer(_HlddzBasicBlock, 80, 2, stride=2)
+            self.layer2 = self._make_layer(_HlddzBasicBlock, 160, 2, stride=2)
+            self.layer3 = self._make_layer(_HlddzBasicBlock, 320, 2, stride=2)
+            self.linear1 = nn.Linear(320 * _HlddzBasicBlock.expansion * 4 + 15 * 4, 1024)
+            self.linear2 = nn.Linear(1024, 512)
+            self.linear3 = nn.Linear(512, 256)
+            self.linear4 = nn.Linear(256, 1)
+
+        def _make_layer(self, block, planes: int, num_blocks: int, stride: int):
+            strides = [stride] + [1] * (num_blocks - 1)
+            layers = []
+            for s in strides:
+                layers.append(block(self.in_planes, planes, s))
+                self.in_planes = planes * block.expansion
+            return nn.Sequential(*layers)
+
+        def forward(self, z, x, return_value: bool = False) -> Dict[str, "torch.Tensor"]:
+            out = torch.relu(self.bn1(self.conv1(z)))
+            out = self.layer3(self.layer2(self.layer1(out)))
+            out = out.flatten(1, 2)
+            out = torch.cat([x, x, x, x, out], dim=-1)
+            out = torch.nn.functional.leaky_relu_(self.linear1(out))
+            out = torch.nn.functional.leaky_relu_(self.linear2(out))
+            out = torch.nn.functional.leaky_relu_(self.linear3(out))
+            out = torch.nn.functional.leaky_relu_(self.linear4(out))
+            if return_value:
+                return {"values": out}
+            return {"action": _best_action_index(out), "values": out}
 else:
     # B1: 无 torch 时也必须定义这三个名字 (为 None), 否则 engine_adapter 在
     # import 期即 ImportError, 路由层与测试连收集都无法完成。调用方须先判
@@ -272,6 +399,7 @@ else:
     LandlordLstmModel = None  # type: ignore[assignment]
     FarmerLstmModel = None  # type: ignore[assignment]
     DouZeroResnetModel = None  # type: ignore[assignment]
+    HlddzResnetModel = None   # type: ignore[assignment]
 
 
 # M9: ResNet 骨架是否已用真实 .ckpt 校验过。当前为 True(未验证); 只有当某个

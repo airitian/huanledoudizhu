@@ -33,6 +33,11 @@ from __future__ import annotations
 import time
 from typing import Callable, Optional
 
+# 模板无关的通用 × 扫描开关 (M14 第 1 层兜底)。
+# 2026-12-19 实测: 该启发式在正常对局画面上会误命中顶栏小图标, 一次运行里点开了
+# "恭喜获得"奖励弹窗。补齐弹窗模板前默认关闭, 避免盲点乱开界面。
+ENABLE_GENERIC_GLYPH_SCAN = False
+
 from controller.executor import ActionExecutor
 from device.adb_client import AdbDeviceClient
 from utils.config_loader import RegionConfig
@@ -253,7 +258,11 @@ class RecoveryManager:
 
         # 第 1 层兜底 (M14): 模板未命中时做模板无关的通用 × 扫描。
         # 注意: 这是 best-effort 启发式, 找不到是正常结果, 只记日志不假装成功。
-        glyph = self._scan_close_glyph(frame)
+        #
+        # 2026-12-19 实测后默认关闭: 该启发式在正常对局画面上会误命中顶栏小图标
+        # (实测一次运行里它点开了"恭喜获得"奖励弹窗)。在补齐弹窗模板之前,
+        # 宁可停在第 3 层等看门狗, 也不盲点 —— 盲点的代价是乱开界面甚至退出游戏。
+        glyph = self._scan_close_glyph(frame) if ENABLE_GENERIC_GLYPH_SCAN else None
         if glyph is not None:
             nx, ny = glyph
             area = self.regions.get_optional("popup_close_area")

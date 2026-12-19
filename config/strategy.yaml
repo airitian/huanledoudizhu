@@ -8,14 +8,16 @@ mode: "classic"
 
 vision:
   # 第一阶段使用 opencv，第二阶段完成训练后可切为 yolo
-  detector: "opencv"
+  # 2026-12-18 切换为 yolo: 现有权重 models/yolo_cards_28.pt 即 1280 版
+  # (端到端 86.2%, 优于 opencv 模板方案)。切换前已用 60 张截图离线验证。
+  detector: "yolo"
   # OpenCV 模式选项: 仅 split_28 (28 类红黑角标独立模板);
   # binary_15 已删除 (审计 M19), 选它会在检测器初始化时直接报错。
   opencv_mode: "split_28"
   # 手牌与出牌区尺度比约 0.55x:
   # - dual_templates: 手牌与出牌区使用独立两套模板 (默认)
   # - rescale_played: 将出牌区 ROI 放大 1.81x 后复用手牌模板
-  played_scale_mode: "dual_templates"
+  played_scale_mode: "rescale_played"
   played_rescale_factor: 1.814
   match_threshold: 0.80
   button_threshold: 0.78
@@ -26,10 +28,25 @@ vision:
   # 动画静止检测帧间相似度阈值 (SSIM / normalized diff)
   animation_stable_threshold: 0.96
   yolo:
-    weights_path: "models/yolo_cards_28.pt"
-    conf_threshold: 0.55
+    # 手牌: 15 类点数权重 (只认点数, 花色无规则意义)。该权重按手牌带裁剪图训练,
+    # 推理必须同样裁剪 (hand_crop), 否则牌角尺度与训练不一致。
+    weights_path: "models/yolo_cards_15.pt"
+    hand_crop: "480,600,2260,900"
+    # 出牌带 (左右两家出牌区)。同一套 15 类权重裁剪推理, 实测检出 82% (68/83);
+    # 整帧推理只有 33%, 旧 28 类权重整帧推理只有 49%。
+    played_crop: "660,235,1740,460"
+    # 我方出牌带。实测自己打出的牌落在中下带 y≈440-580 (f_059 的 QQQ4、f_040 的 8),
+    # 既不在手牌带 (y>=600) 也不在对手出牌带 (y<=460); 不单独裁剪就检不到,
+    # "我出了什么"永远为空。与对手出牌带在 y 430-460 有重叠, 检测器已统一去重。
+    my_played_crop: "900,430,1500,600"
+    # 推理分辨率必须与训练时一致(当前权重按 1280 训练), 否则小角标召回骤降
+    imgsz: 1280
+    # 0.25 为阈值扫描最优: 再低 silver 集多检不降, 再高漏检明显上升
+    conf_threshold: 0.25
     iou_threshold: 0.45
     device: "auto"
+    # 底牌/明牌/我方出牌区不在这两条带里, 整帧兜底推理; 整帧背景误报多, 阈值给高
+    full_frame_conf_threshold: 0.50
 
 timing:
   # 单回合耗时硬预算 (秒)
@@ -56,11 +73,12 @@ engine:
   douzero:
     # 架构由权重 state-dict 键名推断, 不再按文件名切换
     # (见 strategy/engine_adapter.py, 审计 M9 修复)。
-    # 可填 baselines/douzero_ADP/landlord.ckpt 或 baselines/resnet_landlord.ckpt
+    # 当前用 DouZero_For_HLDDZ_FullAuto 的 ResNet 权重, 键名 conv1/layer1-3/linear1-4
+    # 会命中 "resnet_hlddz" 结构并配上 encode_douzero_resnet_obs 编码。
     model_paths:
-      landlord: "models/douzero/landlord.ckpt"
-      landlord_up: "models/douzero/landlord_up.ckpt"
-      landlord_down: "models/douzero/landlord_down.ckpt"
+      landlord: "models/douzero/resnet_landlord.ckpt"
+      landlord_up: "models/douzero/resnet_landlord_up.ckpt"
+      landlord_down: "models/douzero/resnet_landlord_down.ckpt"
   perfectdou:
     enabled: false
     ipc_endpoint: "http://127.0.0.1:18080/act"  # WSL2 / Docker 跨进程服务地址

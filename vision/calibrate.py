@@ -213,8 +213,8 @@ def update_region_yaml(config_dir: str, region_name: str, value) -> None:
     try:
         from ruamel.yaml import YAML  # type: ignore
     except ImportError:
-        ruamel = None
-    if ruamel is not None:
+        YAML = None  # type: ignore
+    if YAML is not None:
         y = YAML()
         y.preserve_quotes = True
         with path.open("r", encoding="utf-8") as f:

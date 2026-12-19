@@ -1,0 +1,65 @@
+"""上游 DouZero_For_HLDDZ_FullAuto ResNet 权重的接入回归测试。
+
+权重文件约 59MB, 不随仓库分发: 存在时做真实加载 + 出牌验证, 缺失时跳过,
+只保留与权重无关的编码/结构判定检查。
+"""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from strategy.douzero_models import HAS_TORCH, encode_douzero_resnet_obs
+from strategy.engine_adapter import DouZeroAdapter
+
+WEIGHTS = Path("models/douzero")
+
+INFOSET = {
+    "player_position": "landlord",
+    "player_hand_cards": [3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 20, 30],
+    "other_hand_cards": [3, 4],
+    "three_landlord_cards": [7, 8, 9],
+    "played_cards": {"landlord": [3], "landlord_up": [4], "landlord_down": []},
+    "num_cards_left_dict": {"landlord": 20, "landlord_up": 17, "landlord_down": 17},
+    "card_play_action_seq": [[3], [4], [5]],
+    "last_move": [],
+    "last_move_dict": {},
+    "bomb_num": 0,
+}
+ACTIONS = [[3], [4], [20], [3, 3]]
+
+
+def test_resnet_obs_encoding_shapes():
+    z, x = encode_douzero_resnet_obs(INFOSET, ACTIONS)
+    assert z.shape == (len(ACTIONS), 40, 54)
+    assert x.shape == (len(ACTIONS), 15)
+    assert z.dtype == np.float32 and x.dtype == np.float32
+    # 第 0 行是候选动作, 后 39 行是同一局面 (与动作无关)
+    assert np.array_equal(z[0, 0], z[1, 0]) is False
+    assert np.array_equal(z[0, 1:], z[1, 1:])
+    assert -1.0 <= float(z.min()) and float(z.max()) <= 1.0
+
+
+def test_infer_architecture_from_real_key_names():
+    adapter = DouZeroAdapter.__new__(DouZeroAdapter)
+    adapter.architectures = {}
+    keys = ["conv1.weight", "bn1.weight", "layer1.0.conv1.weight", "linear1.weight"]
+    assert adapter._infer_architecture("landlord", dict.fromkeys(keys), "any_name.ckpt") == "resnet_hlddz"
+    assert adapter._infer_architecture("landlord", {"dense1.weight": 1}, "x.ckpt") == "lstm"
+    with pytest.raises(RuntimeError):
+        adapter._infer_architecture("landlord", {"unknown.weight": 1}, "x.ckpt")
+
+
+@pytest.mark.skipif(not HAS_TORCH, reason="未安装 torch")
+def test_real_weights_load_and_act():
+    files = ["resnet_landlord.ckpt", "resnet_landlord_up.ckpt", "resnet_landlord_down.ckpt"]
+    if not all((WEIGHTS / f).exists() for f in files):
+        pytest.skip("未下载 DouZero ResNet 权重")
+    from utils.config_loader import load_config
+    from strategy.engine_adapter import create_engine_adapter
+
+    eng = create_engine_adapter(load_config("config").strategy["engine"])
+    assert eng.load_errors == {}
+    assert all(eng.is_ready(p) for p in ("landlord", "landlord_up", "landlord_down"))
+    assert set(eng.model_archs.values()) == {"resnet_hlddz"}
+    action, score = eng.act(INFOSET, ACTIONS)
+    assert action in ACTIONS and np.isfinite(score)

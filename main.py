@@ -474,7 +474,9 @@ class DouZeroMobileBot:
             self.reset_round_state()
             self._hosted_attempts = 0
             self.recovery.reset_hosted_episode()
-            self.executor.click_button(det, "start") or self.executor.click_button(det, "quick_start")
+            (self.executor.click_button(det, "start")
+             or self.executor.click_button(det, "quick_start")
+             or self.executor.click_button(det, "ddz_entry"))
             self._sleep_interruptible(0.6)
             return
 

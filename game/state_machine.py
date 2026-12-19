@@ -126,8 +126,8 @@ class StateMachine:
         if "continue" in det.buttons or "play_again" in det.buttons:
             return self.transition(GamePhase.SETTLEMENT, ts)
 
-        # 5. 大厅开始按钮
-        if "start" in det.buttons or "quick_start" in det.buttons:
+        # 5. 大厅开始按钮 / 场次选择页快速开始 / 主菜单"斗地主合集"入口
+        if "start" in det.buttons or "quick_start" in det.buttons or "ddz_entry" in det.buttons:
             return self.transition(GamePhase.HALL, ts)
 
         # 6. 叫/抢地主阶段

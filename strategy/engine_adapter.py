@@ -24,7 +24,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from game.card_rules import CardRules
 from utils.logging_setup import get_logger, log_error, log_warning
-from strategy.douzero_models import HAS_TORCH, encode_douzero_obs
+from strategy.douzero_models import HAS_TORCH, encode_douzero_obs, encode_douzero_resnet_obs
 
 # B1: 模型类做 guarded/lazy 导入。无 torch 时 douzero_models 会把三个名字定义为
 # None 而不是抛 ImportError, 这里仍用 try/except 兜底, 保证本模块在任何情况下
@@ -34,6 +34,7 @@ try:
         RESNET_SKELETON_UNVERIFIED,
         DouZeroResnetModel,
         FarmerLstmModel,
+        HlddzResnetModel,
         LandlordLstmModel,
     )
 except ImportError:
@@ -41,6 +42,7 @@ except ImportError:
     RESNET_SKELETON_UNVERIFIED = True
     DouZeroResnetModel = None  # type: ignore[assignment]
     FarmerLstmModel = None  # type: ignore[assignment]
+    HlddzResnetModel = None   # type: ignore[assignment]
     LandlordLstmModel = None  # type: ignore[assignment]
 
 if HAS_TORCH:
@@ -98,6 +100,7 @@ class DouZeroAdapter(BaseEngineAdapter):
         # 完全由 checkpoint 键名推断, 推断不出就拒载, 绝不猜文件名)。
         self.architectures = {str(k): str(v).lower() for k, v in (architectures or {}).items()}
         self.models: Dict[str, object] = {}
+        self.model_archs: Dict[str, str] = {}  # role -> 实际加载的网络结构
         self.load_errors: Dict[str, str] = {}
         self.load_reports: Dict[str, str] = {}  # role -> 解包布局/结构判定等成功信息
         self._load_all()
@@ -145,6 +148,8 @@ class DouZeroAdapter(BaseEngineAdapter):
             # 整模型对象: 权重已在对象内, 不再建模型/灌 state_dict。
             model = unwrapped
             arch = self._arch_of_module(model)
+            if arch == "resnet_hlddz":
+                logger.info("DouZero 权重为整模型对象且属上游真实 ResNet 结构 role=%s", pos)
             if arch == "resnet" and RESNET_SKELETON_UNVERIFIED:
                 log_warning(
                     logger, "E_ENGINE_LOAD",
@@ -174,12 +179,15 @@ class DouZeroAdapter(BaseEngineAdapter):
         model.eval()
         self._smoke_test(pos, model, arch)
         self.models[pos] = model
+        self.model_archs[pos] = arch
         self.load_reports[pos] = f"arch={arch} layout={layout}"
         logger.info("DouZero 权重就绪 role=%s path=%s arch=%s layout=%s", pos, p, arch, layout)
 
     @staticmethod
     def _arch_of_module(model) -> str:
         """从整模型对象的子模块判定结构 (dense1 -> lstm, input_layer -> resnet)。"""
+        if hasattr(model, "layer3") and hasattr(model, "conv1"):
+            return "resnet_hlddz"
         if hasattr(model, "dense1"):
             return "lstm"
         if hasattr(model, "input_layer"):
@@ -253,11 +261,15 @@ class DouZeroAdapter(BaseEngineAdapter):
         仅凭文件名切换结构正是 M9 要修的隐患。
         """
         hint = self.architectures.get(pos)
-        if hint in ("lstm", "resnet"):
+        if hint in ("lstm", "resnet", "resnet_hlddz"):
             return hint
         if hint:
-            raise RuntimeError(f"architectures 配置非法 role={pos}: {hint!r} (仅支持 lstm/resnet)")
+            raise RuntimeError(f"architectures 配置非法 role={pos}: {hint!r} (仅支持 lstm/resnet/resnet_hlddz)")
         keys = list(state.keys())
+        # 上游 DouZero_For_HLDDZ_FullAuto 的真实 ResNet 权重: Conv1d 残差主干
+        # (conv1/bn1/layer1-3) + linear1-4 头, 与本项目自定 resnet 骨架不同。
+        if {"conv1.weight", "layer1.0.conv1.weight", "linear1.weight"}.issubset(keys):
+            return "resnet_hlddz"
         if any(k.startswith("dense1.") for k in keys):
             return "lstm"
         if any(k.startswith(("input_layer.", "block1.", "block2.", "resblock", "res_block")) for k in keys):
@@ -272,6 +284,8 @@ class DouZeroAdapter(BaseEngineAdapter):
         """按判定出的结构建模型。M9: 不再看文件名, 只认 architecture 参数。"""
         if not HAS_TORCH:
             raise RuntimeError("PyTorch 未安装, 无法构建 DouZero 模型")
+        if architecture == "resnet_hlddz":
+            return HlddzResnetModel()
         if architecture == "resnet":
             if RESNET_SKELETON_UNVERIFIED:
                 log_warning(
@@ -292,9 +306,13 @@ class DouZeroAdapter(BaseEngineAdapter):
         全零输入只是形状/数值 sanity check, 不是棋力评估; 形状不对或出现
         NaN/Inf 说明结构与权重不匹配, 拒载。
         """
-        x_dim = 373 if pos == "landlord" else 484
-        z_t = torch.zeros((1, 5, 162), dtype=torch.float32).to(self.device_str)
-        x_t = torch.zeros((1, x_dim), dtype=torch.float32).to(self.device_str)
+        if arch == "resnet_hlddz":
+            z_t = torch.zeros((1, 40, 54), dtype=torch.float32).to(self.device_str)
+            x_t = torch.zeros((1, 15), dtype=torch.float32).to(self.device_str)
+        else:
+            x_dim = 373 if pos == "landlord" else 484
+            z_t = torch.zeros((1, 5, 162), dtype=torch.float32).to(self.device_str)
+            x_t = torch.zeros((1, x_dim), dtype=torch.float32).to(self.device_str)
         with torch.no_grad():
             out = model(z_t, x_t, return_value=True)
         values = out["values"]
@@ -321,7 +339,10 @@ class DouZeroAdapter(BaseEngineAdapter):
         if len(legal_actions) == 1:
             return list(legal_actions[0]), 0.0
 
-        z_batch, x_batch = encode_douzero_obs(infoset, legal_actions)
+        if self.model_archs.get(position) == "resnet_hlddz":
+            z_batch, x_batch = encode_douzero_resnet_obs(infoset, legal_actions)
+        else:
+            z_batch, x_batch = encode_douzero_obs(infoset, legal_actions)
         z_t = torch.from_numpy(z_batch).to(self.device_str)
         x_t = torch.from_numpy(x_batch).to(self.device_str)
 

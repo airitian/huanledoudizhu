@@ -1,0 +1,1350 @@
+{
+  "sha": "9888ec82ce3282b1b8df5c30c2b7b9d4921dedeb",
+  "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/9888ec82ce3282b1b8df5c30c2b7b9d4921dedeb",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "db87a5e607dd2b01b05ec486665561f473654f17",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/db87a5e607dd2b01b05ec486665561f473654f17"
+    },
+    {
+      "path": ".github/FUNDING.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d14a38cec144c3a40e1be23b932bc5425cf5e1e1",
+      "size": 152,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/d14a38cec144c3a40e1be23b932bc5425cf5e1e1"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f1df594c37951e22efd830bee23dbe66050e856d",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/f1df594c37951e22efd830bee23dbe66050e856d"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c28b31b82125d7bea06e5fd5d784708e440aa185",
+      "size": 1009,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/c28b31b82125d7bea06e5fd5d784708e440aa185"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19992884ed60b1e56a2d02f5dec03164891cc6df",
+      "size": 242,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/19992884ed60b1e56a2d02f5dec03164891cc6df"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6807ecd9cf878af37435fa8e1574283320a6bf14",
+      "size": 466,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6807ecd9cf878af37435fa8e1574283320a6bf14"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b3503ca13b537fd88a6cc7bd2bc60f58a0d271d",
+      "size": 498,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8b3503ca13b537fd88a6cc7bd2bc60f58a0d271d"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed932383c11cb65b05a8e483ee132f58fae862c6",
+      "size": 26420,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/ed932383c11cb65b05a8e483ee132f58fae862c6"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3dbe09386daeb0d712a2c629f182dcc7ad2c423",
+      "size": 22261,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f3dbe09386daeb0d712a2c629f182dcc7ad2c423"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f3d32e32e3029bd216173b21cc173757b1773dc",
+      "size": 1903,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6f3d32e32e3029bd216173b21cc173757b1773dc"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf7a085e2a7ccc854be1a646505267e427f63e4a",
+      "size": 1068,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/bf7a085e2a7ccc854be1a646505267e427f63e4a"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4eb5140cf904f07ecc72adf3d970adb1d40d136d",
+      "size": 8776,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/4eb5140cf904f07ecc72adf3d970adb1d40d136d"
+    },
+    {
+      "path": "SUPPORT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2456a416cf9a9cd6d6318ac6aa66bdc27350759",
+      "size": 697,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b2456a416cf9a9cd6d6318ac6aa66bdc27350759"
+    },
+    {
+      "path": "config",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "759244c54c89980f5fb7c8d6e043ddcaacdef8bf",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/759244c54c89980f5fb7c8d6e043ddcaacdef8bf"
+    },
+    {
+      "path": "config/config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b14d9b51eaf03d8d6865486a2192063092336416",
+      "size": 1658,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b14d9b51eaf03d8d6865486a2192063092336416"
+    },
+    {
+      "path": "config/games",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "98fe5f50ca2e53d4c4341fc2fb24656bf554802e",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/98fe5f50ca2e53d4c4341fc2fb24656bf554802e"
+    },
+    {
+      "path": "config/games/doudizhu.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1753c7e1fdf70388f271230a7ab43d87a32569cd",
+      "size": 930,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1753c7e1fdf70388f271230a7ab43d87a32569cd"
+    },
+    {
+      "path": "config/packing_profile.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "756a3cc4a9153563255933eeb4d46aa428c4079b",
+      "size": 2549,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/756a3cc4a9153563255933eeb4d46aa428c4079b"
+    },
+    {
+      "path": "config/settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a6efbfe74a911d266555949ec414e7e2199c0dd",
+      "size": 31441,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/0a6efbfe74a911d266555949ec414e7e2199c0dd"
+    },
+    {
+      "path": "config/store.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "58095267aaf8c35ad962898458c50e648983483b",
+      "size": 1912,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/58095267aaf8c35ad962898458c50e648983483b"
+    },
+    {
+      "path": "core",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4531f4668da28ab6ee5476d4c21aef0a12784e0b",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/4531f4668da28ab6ee5476d4c21aef0a12784e0b"
+    },
+    {
+      "path": "core/auto_layout.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ce1c7a9014e85ed86931ca5125b6f265bbab8a7",
+      "size": 27078,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1ce1c7a9014e85ed86931ca5125b6f265bbab8a7"
+    },
+    {
+      "path": "core/base_tracker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b644b4749776a352f26ca4a6329dbc6d986b0ac",
+      "size": 11552,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/5b644b4749776a352f26ca4a6329dbc6d986b0ac"
+    },
+    {
+      "path": "core/bottom_region.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b15b87bbf3207910a3986ebb31d17b3ec54d732",
+      "size": 2886,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/4b15b87bbf3207910a3986ebb31d17b3ec54d732"
+    },
+    {
+      "path": "core/controller_process.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdacb7c8ac01a7f6053282c8c9fd3ed71a5df586",
+      "size": 4244,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/fdacb7c8ac01a7f6053282c8c9fd3ed71a5df586"
+    },
+    {
+      "path": "core/detection_filter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "756c6bbbfb7846a3242540c3c317c199a7d3d4d2",
+      "size": 2658,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/756c6bbbfb7846a3242540c3c317c199a7d3d4d2"
+    },
+    {
+      "path": "core/diagnostic_state.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f636bcd5696129af85700a65062329ce982c3602",
+      "size": 4360,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f636bcd5696129af85700a65062329ce982c3602"
+    },
+    {
+      "path": "core/diagnostic_storage.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e9cf6708da7e9d33975aa59b59b13afbd742965",
+      "size": 21888,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/3e9cf6708da7e9d33975aa59b59b13afbd742965"
+    },
+    {
+      "path": "core/diagnostics.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a33fdc82b960f977a60ba6fd8b36d83efb358cd0",
+      "size": 25228,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a33fdc82b960f977a60ba6fd8b36d83efb358cd0"
+    },
+    {
+      "path": "core/frame_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2788f9684f406072a3b844f3489126945060385e",
+      "size": 18905,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/2788f9684f406072a3b844f3489126945060385e"
+    },
+    {
+      "path": "core/game_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef41a3a050075e02c4311e3e312ec53f5824d101",
+      "size": 28794,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/ef41a3a050075e02c4311e3e312ec53f5824d101"
+    },
+    {
+      "path": "core/games",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "7af25a9a3b9c1e3f23d16ab8995d4d2b4f3ecbd7",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/7af25a9a3b9c1e3f23d16ab8995d4d2b4f3ecbd7"
+    },
+    {
+      "path": "core/games/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a8bf49edfbc9a4a9276f2b74d4ab430a0a58121",
+      "size": 1447,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1a8bf49edfbc9a4a9276f2b74d4ab430a0a58121"
+    },
+    {
+      "path": "core/games/doudizhu.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "308e67a9f5a053c1905224d3ecd4c81047dfb48f",
+      "size": 9186,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/308e67a9f5a053c1905224d3ecd4c81047dfb48f"
+    },
+    {
+      "path": "core/inference_process.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94faa4245e8b0eeeff57f489f9ef312fb27af096",
+      "size": 12512,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/94faa4245e8b0eeeff57f489f9ef312fb27af096"
+    },
+    {
+      "path": "core/inference_protocol.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc2f224edd8f26b27137b61f564bcf8158853ace",
+      "size": 2138,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/fc2f224edd8f26b27137b61f564bcf8158853ace"
+    },
+    {
+      "path": "core/layout_analyzer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "774ea967f1596a9fa2961312eb5b7584b54d0262",
+      "size": 5153,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/774ea967f1596a9fa2961312eb5b7584b54d0262"
+    },
+    {
+      "path": "core/model_export_cache.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5737c491b69543cb46da85b9933e4d610a7d1be6",
+      "size": 4927,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/5737c491b69543cb46da85b9933e4d610a7d1be6"
+    },
+    {
+      "path": "core/model_input.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "638c6a47785fd8cd5099213cd615c26478dbdc9f",
+      "size": 4279,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/638c6a47785fd8cd5099213cd615c26478dbdc9f"
+    },
+    {
+      "path": "core/packed_pipeline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e32785a96de51938213d8f91e3bf5bbe89707dd",
+      "size": 13451,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/4e32785a96de51938213d8f91e3bf5bbe89707dd"
+    },
+    {
+      "path": "core/packing_scales.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9263054b683240b90ec7a600c723c50c4a2beea5",
+      "size": 3783,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9263054b683240b90ec7a600c723c50c4a2beea5"
+    },
+    {
+      "path": "core/preview_regions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72337d8c1ff956b91561a8a3833e3f1f1e83535d",
+      "size": 3276,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/72337d8c1ff956b91561a8a3833e3f1f1e83535d"
+    },
+    {
+      "path": "core/screen_capture.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afaa68fcc3dc4e9adbae663e29e770ce9fe6ece9",
+      "size": 8697,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/afaa68fcc3dc4e9adbae663e29e770ce9fe6ece9"
+    },
+    {
+      "path": "core/square_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "44599732d05965143e709dc2aeb23b770740a673",
+      "size": 15796,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/44599732d05965143e709dc2aeb23b770740a673"
+    },
+    {
+      "path": "core/yolo_inferencer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "61f6aebcdf1852229bc22ae7f60be5a84fa052eb",
+      "size": 21250,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/61f6aebcdf1852229bc22ae7f60be5a84fa052eb"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "87608af0d00ad9e32893706d2a226c7a15171632",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/87608af0d00ad9e32893706d2a226c7a15171632"
+    },
+    {
+      "path": "docs/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c5a8abdfbb4566b2d8becf9aa6865d74c06f413",
+      "size": 2383,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/0c5a8abdfbb4566b2d8becf9aa6865d74c06f413"
+    },
+    {
+      "path": "docs/V4.3.2问题回归与诊断机制.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a251d1f7b79057318cad4c1db5f06e3c09de446",
+      "size": 4828,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1a251d1f7b79057318cad4c1db5f06e3c09de446"
+    },
+    {
+      "path": "docs/V4.3.3实施记录.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9ba746ab305ab3325355d2c446913944abf034a",
+      "size": 2376,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a9ba746ab305ab3325355d2c446913944abf034a"
+    },
+    {
+      "path": "docs/assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1d9643f9a7b4835527499c1a9125e50241b3ec95",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/1d9643f9a7b4835527499c1a9125e50241b3ec95"
+    },
+    {
+      "path": "docs/assets/diagnostics",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3cbbc12f630b0a528735b21eeb08184d0c6a1f70",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/3cbbc12f630b0a528735b21eeb08184d0c6a1f70"
+    },
+    {
+      "path": "docs/assets/diagnostics/benchmark.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fb97fbccf6f9d292f7347837a57d6e7027f2dd3",
+      "size": 2395,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/7fb97fbccf6f9d292f7347837a57d6e7027f2dd3"
+    },
+    {
+      "path": "docs/assets/v431-current",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "44c65eeee8599ec69676d27887fd117e77e74388",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/44c65eeee8599ec69676d27887fd117e77e74388"
+    },
+    {
+      "path": "docs/assets/v431-current/opening-608x608.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce55e75d5b5c1471d39f382d0730b566cafe9af6",
+      "size": 55610,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/ce55e75d5b5c1471d39f382d0730b566cafe9af6"
+    },
+    {
+      "path": "docs/assets/v431-current/opening-640x640.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b8df885bb98bcfaf566c89f571df6d8a9a01124",
+      "size": 72157,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9b8df885bb98bcfaf566c89f571df6d8a9a01124"
+    },
+    {
+      "path": "docs/assets/v431-current/opening-768x480.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5caf9253b7da5c3331ebd379f737d5537767ef1c",
+      "size": 58768,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/5caf9253b7da5c3331ebd379f737d5537767ef1c"
+    },
+    {
+      "path": "docs/assets/v431-current/plans.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "36ffbc07a6c2cfed68278d54df4fd16fa7ab641b",
+      "size": 10142,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/36ffbc07a6c2cfed68278d54df4fd16fa7ab641b"
+    },
+    {
+      "path": "docs/assets/v431-current/recording-608x608.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e4fe2302e333a54d9138b8a81e2b2a7ce8e1bb0",
+      "size": 46036,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9e4fe2302e333a54d9138b8a81e2b2a7ce8e1bb0"
+    },
+    {
+      "path": "docs/assets/v431-current/recording-640x640.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8494d75517e2a5623bae2d7d51fbd8829d7b34c",
+      "size": 56286,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a8494d75517e2a5623bae2d7d51fbd8829d7b34c"
+    },
+    {
+      "path": "docs/assets/v431-current/recording-768x480.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85c696e26ae87feee3c65578aa0b5c5f7e0c8a1f",
+      "size": 49950,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/85c696e26ae87feee3c65578aa0b5c5f7e0c8a1f"
+    },
+    {
+      "path": "docs/assets/v431-current/stages-overview.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "515ea1157886163c399efcee3dca28322bc24cb7",
+      "size": 137703,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/515ea1157886163c399efcee3dca28322bc24cb7"
+    },
+    {
+      "path": "docs/assets/v431",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a2ab4eb2f83e616c9bbe0c3f72a601961458df79",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/a2ab4eb2f83e616c9bbe0c3f72a601961458df79"
+    },
+    {
+      "path": "docs/assets/v431/plans.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d46969f313419aba0dc635b46583a46137287df",
+      "size": 8745,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/5d46969f313419aba0dc635b46583a46137287df"
+    },
+    {
+      "path": "docs/assets/v431/scale-measurements.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfbfd0fa56c6a3be0d0e4c85e382401eb64c618d",
+      "size": 23214,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dfbfd0fa56c6a3be0d0e4c85e382401eb64c618d"
+    },
+    {
+      "path": "docs/使用指南.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13b0fb9da7bfa8b95996feab1a893b9adb6a2601",
+      "size": 6294,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/13b0fb9da7bfa8b95996feab1a893b9adb6a2601"
+    },
+    {
+      "path": "docs/拼图自适应与检测方式.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d93862ee6ff0f398e145548a162e3b3cc264f1db",
+      "size": 6244,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/d93862ee6ff0f398e145548a162e3b3cc264f1db"
+    },
+    {
+      "path": "docs/排查与验证.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "401ecf6bff44e140c3c4ed33d2ba9c9771937fb5",
+      "size": 13292,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/401ecf6bff44e140c3c4ed33d2ba9c9771937fb5"
+    },
+    {
+      "path": "docs/斗地主记牌设计说明.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00091bc50ed81d6fe3c3f29a752451705a81be82",
+      "size": 4553,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/00091bc50ed81d6fe3c3f29a752451705a81be82"
+    },
+    {
+      "path": "docs/架构与数据流.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eb7144972390d29652572ac0c1163e14adac60f",
+      "size": 13624,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1eb7144972390d29652572ac0c1163e14adac60f"
+    },
+    {
+      "path": "docs/模型训练与拼图约定.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5ef087ff7eeb8104ff692b4f53009c276b36190",
+      "size": 8199,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f5ef087ff7eeb8104ff692b4f53009c276b36190"
+    },
+    {
+      "path": "docs/维护与发布.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76352c75ed7f27a1322b5ae46d70b3e52e81a522",
+      "size": 6968,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/76352c75ed7f27a1322b5ae46d70b3e52e81a522"
+    },
+    {
+      "path": "docs/自动布局设计说明.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c79b1f30e91d6188d2923823c2dc13d48e84c3a4",
+      "size": 4899,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/c79b1f30e91d6188d2923823c2dc13d48e84c3a4"
+    },
+    {
+      "path": "docs/设计决策.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2db57668ba478088c64a7034bfdc8ce5a3cd5e66",
+      "size": 4825,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/2db57668ba478088c64a7034bfdc8ce5a3cd5e66"
+    },
+    {
+      "path": "docs/诊断记录.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c51032ad4c8435f05c7d666eae1d846607cbce9",
+      "size": 12376,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6c51032ad4c8435f05c7d666eae1d846607cbce9"
+    },
+    {
+      "path": "docs/配置参考.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e179eeb6512b680347f233b4cba8e85e27aa5b25",
+      "size": 5850,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/e179eeb6512b680347f233b4cba8e85e27aa5b25"
+    },
+    {
+      "path": "images",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "73178f53dd1da1b45d6263249f2be07ca0a77bd5",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/73178f53dd1da1b45d6263249f2be07ca0a77bd5"
+    },
+    {
+      "path": "images/QR.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "25f79acadc5a318438a83e2c862fe8ad5fe11acc",
+      "size": 1947012,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/25f79acadc5a318438a83e2c862fe8ad5fe11acc"
+    },
+    {
+      "path": "images/interface1.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e678b9775478849b3bc2cee9a5eb68dd716d66f2",
+      "size": 19982,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/e678b9775478849b3bc2cee9a5eb68dd716d66f2"
+    },
+    {
+      "path": "images/interface2.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00091722db734e1ac2f287065dc1715bed2aaef0",
+      "size": 21037,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/00091722db734e1ac2f287065dc1715bed2aaef0"
+    },
+    {
+      "path": "images/layout_debug.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8e84578d4f6643d9f09d6c81a0f252e5f9e45bf",
+      "size": 768883,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b8e84578d4f6643d9f09d6c81a0f252e5f9e45bf"
+    },
+    {
+      "path": "images/settings.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7266306c809d779124cf39b60d632b3165a5cfc4",
+      "size": 50879,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/7266306c809d779124cf39b60d632b3165a5cfc4"
+    },
+    {
+      "path": "main.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfbee3dce94630e2434343c1e2a30963b827ab0a",
+      "size": 1284,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dfbee3dce94630e2434343c1e2a30963b827ab0a"
+    },
+    {
+      "path": "requirements-build.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a2bb599053665b8792edb122cac64d9320799611",
+      "size": 54,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a2bb599053665b8792edb122cac64d9320799611"
+    },
+    {
+      "path": "requirements-cpu.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bfaddc6a374390d4e7574a1efb4b4f1899db15b",
+      "size": 395,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/0bfaddc6a374390d4e7574a1efb4b4f1899db15b"
+    },
+    {
+      "path": "requirements.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d77bc66dee83d2a99b8d8ec8ac425a042ee953c",
+      "size": 296,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8d77bc66dee83d2a99b8d8ec8ac425a042ee953c"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4f56d8014ffbdd8b945346636ccc89a25d55d98e",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/4f56d8014ffbdd8b945346636ccc89a25d55d98e"
+    },
+    {
+      "path": "scripts/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa2eb81ff3503dae97aa741872231a2507b23719",
+      "size": 37,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/fa2eb81ff3503dae97aa741872231a2507b23719"
+    },
+    {
+      "path": "scripts/build_release.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "658ee4b32541312f41e80bd39088edfab2ebd101",
+      "size": 10160,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/658ee4b32541312f41e80bd39088edfab2ebd101"
+    },
+    {
+      "path": "scripts/packaging",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "54b25ebaa9f81e64aa3811122427d57f8a0ec122",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/54b25ebaa9f81e64aa3811122427d57f8a0ec122"
+    },
+    {
+      "path": "scripts/packaging/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dccba59c1f556b4e18a8bf4dacbaedf1c0e5367c",
+      "size": 53,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dccba59c1f556b4e18a8bf4dacbaedf1c0e5367c"
+    },
+    {
+      "path": "scripts/packaging/bundle_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1e10bf1dfa0ff151fc9c0f4f613acb3bcdd1693",
+      "size": 6131,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/c1e10bf1dfa0ff151fc9c0f4f613acb3bcdd1693"
+    },
+    {
+      "path": "scripts/packaging/entry.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "156b9dfb6799d67907a10dfc03bd80a64f709678",
+      "size": 1385,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/156b9dfb6799d67907a10dfc03bd80a64f709678"
+    },
+    {
+      "path": "scripts/packaging/han_tracker.spec",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b96f17083991d973d25ade942c8ab6c51377e38a",
+      "size": 1736,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b96f17083991d973d25ade942c8ab6c51377e38a"
+    },
+    {
+      "path": "scripts/packaging/runtime_cpu.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "450b48d82a44a9ce5d6e7069f9a4101b655d7885",
+      "size": 127,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/450b48d82a44a9ce5d6e7069f9a4101b655d7885"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3a0e2513dbf28d862210d746726b8204729680a2",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/3a0e2513dbf28d862210d746726b8204729680a2"
+    },
+    {
+      "path": "tests/fixtures",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "11b3c32a001e02965318f371d09f3e028dd786af",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/11b3c32a001e02965318f371d09f3e028dd786af"
+    },
+    {
+      "path": "tests/fixtures/auto_bottom_right.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5eeb6de9bc14ed5aecc5eea604e26d511a1330c6",
+      "size": 15304,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/5eeb6de9bc14ed5aecc5eea604e26d511a1330c6"
+    },
+    {
+      "path": "tests/fixtures/initial_hand_missed_king.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3af5b2d97166af51d8ece89be7aba2113bf78fa1",
+      "size": 2560,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/3af5b2d97166af51d8ece89be7aba2113bf78fa1"
+    },
+    {
+      "path": "tests/fixtures/joker_letter_duplicate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cea87bbbc4ef094963a355adf532229076dbafa3",
+      "size": 37606,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/cea87bbbc4ef094963a355adf532229076dbafa3"
+    },
+    {
+      "path": "tests/fixtures/right_wrapped_play.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cee32c48d35c60c7d611785e8c4450538c5084c",
+      "size": 4803,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9cee32c48d35c60c7d611785e8c4450538c5084c"
+    },
+    {
+      "path": "tests/test_auto_layout.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68cc4d2a1733cd1bdebcce8c995ff12477c1cbb9",
+      "size": 15798,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/68cc4d2a1733cd1bdebcce8c995ff12477c1cbb9"
+    },
+    {
+      "path": "tests/test_auto_layout_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f7847c6d44b4fa2a8b9c702be4583f141878e54",
+      "size": 4879,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6f7847c6d44b4fa2a8b9c702be4583f141878e54"
+    },
+    {
+      "path": "tests/test_bottom_region.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09bf442ecdf75af88375aebf363a501b52046e48",
+      "size": 4926,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/09bf442ecdf75af88375aebf363a501b52046e48"
+    },
+    {
+      "path": "tests/test_bottom_start_gate.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "530b95b647b8a74df5400f2e89bbb1bb78845d55",
+      "size": 4127,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/530b95b647b8a74df5400f2e89bbb1bb78845d55"
+    },
+    {
+      "path": "tests/test_capture_integrity.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55d4898ddf561ae866489509c29a959eef85269b",
+      "size": 8086,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/55d4898ddf561ae866489509c29a959eef85269b"
+    },
+    {
+      "path": "tests/test_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd3c9093b817b1003eaaa31fd28f2737ce14697a",
+      "size": 7839,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dd3c9093b817b1003eaaa31fd28f2737ce14697a"
+    },
+    {
+      "path": "tests/test_detection_filter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f020e7d17530ee2d649b3c99f7a3ba8a9f764bd9",
+      "size": 7934,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f020e7d17530ee2d649b3c99f7a3ba8a9f764bd9"
+    },
+    {
+      "path": "tests/test_diagnostic_rounds.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2be3da9075b6a943e9f753a7039e3619c8facd29",
+      "size": 11657,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/2be3da9075b6a943e9f753a7039e3619c8facd29"
+    },
+    {
+      "path": "tests/test_diagnostics.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3bb2adead4ebc95c1c64abb8e49d71e73c5ddf3",
+      "size": 26560,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a3bb2adead4ebc95c1c64abb8e49d71e73c5ddf3"
+    },
+    {
+      "path": "tests/test_frame_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64828a0f15c99003550a20dfd24134d5ca7d71c0",
+      "size": 8648,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/64828a0f15c99003550a20dfd24134d5ca7d71c0"
+    },
+    {
+      "path": "tests/test_inference_sizes.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1080684a6df441bb2fcf56c6278bd2edac04e1d",
+      "size": 10579,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/d1080684a6df441bb2fcf56c6278bd2edac04e1d"
+    },
+    {
+      "path": "tests/test_initial_hand_contract.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21063989a5dcfc69d687e700f8bfc4e06297550d",
+      "size": 8564,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/21063989a5dcfc69d687e700f8bfc4e06297550d"
+    },
+    {
+      "path": "tests/test_layout_editor_drafts.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd1f837207bf17201c9e12795be72faf377d5b15",
+      "size": 8831,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dd1f837207bf17201c9e12795be72faf377d5b15"
+    },
+    {
+      "path": "tests/test_layout_reference_store.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d285582417f61de605323ad89dcf4ff004945f24",
+      "size": 3328,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/d285582417f61de605323ad89dcf4ff004945f24"
+    },
+    {
+      "path": "tests/test_model_input.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "02283807d38cf76713dd218c86d5038ef7eeecc2",
+      "size": 9185,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/02283807d38cf76713dd218c86d5038ef7eeecc2"
+    },
+    {
+      "path": "tests/test_model_selection.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc0f65ca0679283a4dc57efea555996a48af1ca5",
+      "size": 3988,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dc0f65ca0679283a4dc57efea555996a48af1ca5"
+    },
+    {
+      "path": "tests/test_native_title_bar.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21d80bac35aab1852a2f1176c896f0a52e888ad6",
+      "size": 7722,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/21d80bac35aab1852a2f1176c896f0a52e888ad6"
+    },
+    {
+      "path": "tests/test_packed_pipeline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46c625fc0f8997f990c300ff091862bb47411ef8",
+      "size": 7678,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/46c625fc0f8997f990c300ff091862bb47411ef8"
+    },
+    {
+      "path": "tests/test_packing_scales.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3f3c7dc7369319f8f26569db5c80b43f45e55850",
+      "size": 5654,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/3f3c7dc7369319f8f26569db5c80b43f45e55850"
+    },
+    {
+      "path": "tests/test_preview_regions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b895b8ab8b48ec03dbc5cbdbb088c2bc40d67107",
+      "size": 9187,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b895b8ab8b48ec03dbc5cbdbb088c2bc40d67107"
+    },
+    {
+      "path": "tests/test_process.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6fee0eed2c638d72a747011f69239f8618d9154d",
+      "size": 5168,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6fee0eed2c638d72a747011f69239f8618d9154d"
+    },
+    {
+      "path": "tests/test_round_lifecycle.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0705cb6bbb6c3004278c3688566c241fb95087a1",
+      "size": 26196,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/0705cb6bbb6c3004278c3688566c241fb95087a1"
+    },
+    {
+      "path": "tests/test_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f431583ca4510e05b5c1795b1f1c8a6f58820d7f",
+      "size": 11720,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f431583ca4510e05b5c1795b1f1c8a6f58820d7f"
+    },
+    {
+      "path": "tests/test_square_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2736f3a30f5ac951ccae1ac80589ef026efd60e8",
+      "size": 8419,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/2736f3a30f5ac951ccae1ac80589ef026efd60e8"
+    },
+    {
+      "path": "tests/test_staged_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8aa4249023e01176356bc64ac074d970aa6abeb0",
+      "size": 7711,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8aa4249023e01176356bc64ac074d970aa6abeb0"
+    },
+    {
+      "path": "tests/test_tracker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bad5a67e365859c300a79ca36da172a47679e57e",
+      "size": 5014,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/bad5a67e365859c300a79ca36da172a47679e57e"
+    },
+    {
+      "path": "tests/test_ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3de92cf6356949d05dfc1c644dbb53d79408f9f6",
+      "size": 33041,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/3de92cf6356949d05dfc1c644dbb53d79408f9f6"
+    },
+    {
+      "path": "tests/test_window_behavior.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9060ff3b4dbe1edfd4ffe73619ebfef7966cc550",
+      "size": 30108,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9060ff3b4dbe1edfd4ffe73619ebfef7966cc550"
+    },
+    {
+      "path": "tests/test_worker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12422c38fce89b7627a6df9cb6a0f614ec0316cf",
+      "size": 11721,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/12422c38fce89b7627a6df9cb6a0f614ec0316cf"
+    },
+    {
+      "path": "tests/test_wrapped_ownership.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b2c1201524b087ca996fd1ae418c238010734ae6",
+      "size": 7661,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/b2c1201524b087ca996fd1ae418c238010734ae6"
+    },
+    {
+      "path": "ui",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0139e16c38e1db924113c68d8f39b152eb35f9e9",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/0139e16c38e1db924113c68d8f39b152eb35f9e9"
+    },
+    {
+      "path": "ui/auto_layout_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9672392c5a4cd285ae5ebf87c7fa79c8ad98752",
+      "size": 5674,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/e9672392c5a4cd285ae5ebf87c7fa79c8ad98752"
+    },
+    {
+      "path": "ui/icons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a31b1933a626b9215be69db4fd8a0aa96e769014",
+      "size": 3933,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a31b1933a626b9215be69db4fd8a0aa96e769014"
+    },
+    {
+      "path": "ui/layout_editor_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e7ce0572f8d49ca758b241eabe923879a8c88e6",
+      "size": 33482,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8e7ce0572f8d49ca758b241eabe923879a8c88e6"
+    },
+    {
+      "path": "ui/layout_status.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f65819cdf39328dab144e3a60f39b9b435f31cf",
+      "size": 1443,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8f65819cdf39328dab144e3a60f39b9b435f31cf"
+    },
+    {
+      "path": "ui/main_window.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26a903c4469c71afb04ded6c74c8661335c58193",
+      "size": 59210,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/26a903c4469c71afb04ded6c74c8661335c58193"
+    },
+    {
+      "path": "ui/screenshot_preview.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dce5746f32330ae24cded6dc2028cea6dd30ea49",
+      "size": 8265,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/dce5746f32330ae24cded6dc2028cea6dd30ea49"
+    },
+    {
+      "path": "ui/settings_controller.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4648fa51acc356770ab351eccf167e7ab117fa7d",
+      "size": 4310,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/4648fa51acc356770ab351eccf167e7ab117fa7d"
+    },
+    {
+      "path": "ui/settings_dialog.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8fac7885cf43697c15a176f3f839b90f0c07d045",
+      "size": 52929,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8fac7885cf43697c15a176f3f839b90f0c07d045"
+    },
+    {
+      "path": "ui/styles.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6521a245e6ade833dc6d939ef058ad59d5da859e",
+      "size": 1143,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6521a245e6ade833dc6d939ef058ad59d5da859e"
+    },
+    {
+      "path": "ui/switch_control.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fca759e345a2d7b359623c1818ce430ccf3b7432",
+      "size": 4413,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/fca759e345a2d7b359623c1818ce430ccf3b7432"
+    },
+    {
+      "path": "ui/title_bar.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77116c238b3066a49bd319a09e264be0571c6696",
+      "size": 13496,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/77116c238b3066a49bd319a09e264be0571c6696"
+    },
+    {
+      "path": "ui/ui.qss",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7875fa38220c10ee12181a14e009be03f5bc95ef",
+      "size": 3449,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/7875fa38220c10ee12181a14e009be03f5bc95ef"
+    },
+    {
+      "path": "ui/window_metrics.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8f23cac3cbc9342ac3fa19968490114a497f12e",
+      "size": 127,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/a8f23cac3cbc9342ac3fa19968490114a497f12e"
+    },
+    {
+      "path": "utils",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f947a7ed732f68ab959a4ad71b525edb7e3bf637",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/f947a7ed732f68ab959a4ad71b525edb7e3bf637"
+    },
+    {
+      "path": "utils/add_layout",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "234cde87e9899dd281c045157e6923b1b007517e",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/234cde87e9899dd281c045157e6923b1b007517e"
+    },
+    {
+      "path": "utils/add_layout/draw_layout.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "406edccb4e0a7e730b925fa761517b0df7dfc983",
+      "size": 5683,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/406edccb4e0a7e730b925fa761517b0df7dfc983"
+    },
+    {
+      "path": "utils/add_layout/list_windows.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ad12d9fbede410be87a0100a5c8a6e0c1bb0bd1f",
+      "size": 587,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/ad12d9fbede410be87a0100a5c8a6e0c1bb0bd1f"
+    },
+    {
+      "path": "utils/layout_editor",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6c636e04bd95e3a775595ec75156d7e1cef9abed",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/6c636e04bd95e3a775595ec75156d7e1cef9abed"
+    },
+    {
+      "path": "utils/layout_editor/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63d47402ed0693077586ce9fdfe3d3998721a83d",
+      "size": 71,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/63d47402ed0693077586ce9fdfe3d3998721a83d"
+    },
+    {
+      "path": "utils/layout_editor/coord.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e777254d3008bbcf89feb39269a8a94bc1e17703",
+      "size": 2497,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/e777254d3008bbcf89feb39269a8a94bc1e17703"
+    },
+    {
+      "path": "utils/layout_editor/reference_store.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12957aacb36718322085b83c8d57c1fba35e964f",
+      "size": 4404,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/12957aacb36718322085b83c8d57c1fba35e964f"
+    },
+    {
+      "path": "utils/layout_editor/service.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9dd620a5362d31e8ab0f4e2898c8952484bab427",
+      "size": 1139,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/9dd620a5362d31e8ab0f4e2898c8952484bab427"
+    },
+    {
+      "path": "utils/layout_editor/validator.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "255e69b8a8eccf8a52698e28eec7868208718817",
+      "size": 1286,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/255e69b8a8eccf8a52698e28eec7868208718817"
+    },
+    {
+      "path": "utils/measure_packing_scales.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "894b3d744d8a48d7875915d77f28d253773ee41e",
+      "size": 5188,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/894b3d744d8a48d7875915d77f28d253773ee41e"
+    },
+    {
+      "path": "utils/preview_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77b4f518ddd3e3aeae2e84e09e4ef4df6414c780",
+      "size": 6672,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/77b4f518ddd3e3aeae2e84e09e4ef4df6414c780"
+    },
+    {
+      "path": "utils/preview_staged_packing.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62b7e2b7dea80932f0b9d79333dcea8879207841",
+      "size": 5133,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/62b7e2b7dea80932f0b9d79333dcea8879207841"
+    },
+    {
+      "path": "utils/trans_yolo_names_to_string.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "236042ea526814f6ab5b8ee7326c5a2b2f43ed29",
+      "size": 527,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/236042ea526814f6ab5b8ee7326c5a2b2f43ed29"
+    },
+    {
+      "path": "yolo",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "684930fc0086d34477d853e066ffc3b602c75e2a",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/684930fc0086d34477d853e066ffc3b602c75e2a"
+    },
+    {
+      "path": "yolo/model_config.example.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1485f731f5e69ea27672e77449acb6bebe5c55ca",
+      "size": 258,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/1485f731f5e69ea27672e77449acb6bebe5c55ca"
+    },
+    {
+      "path": "yolo/weights",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "18be4ac35c15da79dc1f5e4b33bffc242085827f",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/18be4ac35c15da79dc1f5e4b33bffc242085827f"
+    },
+    {
+      "path": "yolo/weights/11n960",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "778d4bdea3587c4005fc932b857b0a06312f4941",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/778d4bdea3587c4005fc932b857b0a06312f4941"
+    },
+    {
+      "path": "yolo/weights/11n960/best.pt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f90c028dd34d665c42e2bc3c8a3b181fad45d90f",
+      "size": 5538835,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/f90c028dd34d665c42e2bc3c8a3b181fad45d90f"
+    },
+    {
+      "path": "yolo/weights/11n960/model_config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a4ef068de7cacc4054b04b1c8c670ab2773ca66",
+      "size": 224,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/7a4ef068de7cacc4054b04b1c8c670ab2773ca66"
+    },
+    {
+      "path": "yolo/weights/11s768",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "fdd6bfe485d5327091696ff36c652274519279c6",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/fdd6bfe485d5327091696ff36c652274519279c6"
+    },
+    {
+      "path": "yolo/weights/11s768/best.onnx",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e477571a1976bebb37b693a101353092dac15c4",
+      "size": 37932742,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/7e477571a1976bebb37b693a101353092dac15c4"
+    },
+    {
+      "path": "yolo/weights/11s768/best.pt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e04507aa53b36ff2c6df9aa4a17d9ac3b136ea0c",
+      "size": 19189075,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/e04507aa53b36ff2c6df9aa4a17d9ac3b136ea0c"
+    },
+    {
+      "path": "yolo/weights/11s768/model_config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b1c07e01ae58b895189b48f749233e0cd1c0975",
+      "size": 283,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8b1c07e01ae58b895189b48f749233e0cd1c0975"
+    },
+    {
+      "path": "yolo/weights/11s960",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dd3c3df05790d7fda588530167976b70b86f4ded",
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/trees/dd3c3df05790d7fda588530167976b70b86f4ded"
+    },
+    {
+      "path": "yolo/weights/11s960/best.pt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b6fb4b02b11c6d42f0c6cb41223b1d650251250",
+      "size": 19229139,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/8b6fb4b02b11c6d42f0c6cb41223b1d650251250"
+    },
+    {
+      "path": "yolo/weights/11s960/model_config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6037a7c3e9fd44466b7dddddae104e259faf885d",
+      "size": 224,
+      "url": "https://api.github.com/repos/hey-three/han-card-tracker/git/blobs/6037a7c3e9fd44466b7dddddae104e259faf885d"
+    }
+  ],
+  "truncated": false
+}

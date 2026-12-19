@@ -46,6 +46,7 @@ CARD_CLASSES_28: Tuple[str, ...] = tuple(
 # (缺失的按钮只是在对应状态下识别不到, 不应让整机无法启动)。
 EXPECTED_BUTTON_NAMES: Tuple[str, ...] = (
     "close_x", "popup_close", "quick_start", "play_again", "cancel_match", "no_afford",
+    "ddz_entry",
 )
 
 # 场次横幅模板名约定 (vision/templates/mode/ 下):
@@ -615,11 +616,23 @@ class OpenCVDetector:
         cont_box = self.regions.get_optional("btn_continue")
         if cont_box is not None:
             det.buttons.update(self.detect_buttons_in_roi(frame, tuple(cont_box), self.button_templates, allow_names=["continue", "play_again"]))
+        # 场次选择页的"快速开始": 被踢出房间/退出后会回到该页, 该页没有任何按钮落在
+        # btn_bar 里, 不单独搜就会卡死在这一页。
+        qs_box = self.regions.get_optional("btn_quick_start")
+        if qs_box is not None:
+            det.buttons.update(self.detect_buttons_in_roi(frame, tuple(qs_box), self.button_templates, allow_names=["quick_start"]))
+        # 游戏主菜单的"斗地主合集"入口: 异常恢复重启客户端后会落在主菜单, 该页既没有
+        # start 也没有 quick_start, 不单独搜就会陷入"重启->主菜单->再重启"的死循环。
+        ddz_box = self.regions.get_optional("btn_ddz_entry")
+        if ddz_box is not None:
+            det.buttons.update(self.detect_buttons_in_roi(frame, tuple(ddz_box), self.button_templates, allow_names=["ddz_entry"]))
 
         # 6. 地主标识判定 (方案第 20 页: 帽子为主、末张地主角标交叉校验)
-        if self._has_badge(frame, "my_landlord_badge", "landlord_hat") or self._has_badge(
-            frame, "my_hand_landlord_corner", "landlord_corner"
-        ):
+        # 己方标识与对手的渲染不完全一样: 实测对手用的 landlord_hat 模板在己方区域
+        # 只有 0.65 分, 所以己方单独裁了一套 landlord_hat_me。
+        if (self._has_badge(frame, "my_landlord_badge", "landlord_hat")
+                or self._has_badge(frame, "my_landlord_badge", "landlord_hat_me")
+                or self._has_badge(frame, "my_hand_landlord_corner", "landlord_corner")):
             det.landlord_seat = "me"
         else:
             opp_badge = self.regions.get_optional("opp_landlord_badge")
