@@ -138,7 +138,16 @@ class OpenCVDetector:
         self.hand_templates = self._load_card_templates(self.templates_dir / "hand_cards")
         self.played_templates = self._load_card_templates(self.templates_dir / "played_cards")
         self.rem_digit_templates = self._load_simple_templates(self.templates_dir / "digits_remaining")
+        # Whole numbers from the calibrated 2400x1080 table. The alarm at 1/2
+        # moves the numeral down and changes its colour from white to yellow.
+        self.classic_counts = {
+            int(p.stem): cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
+            for p in (self.templates_dir / "remaining_classic").glob("*.png")
+            if p.stem.isdigit()
+        }
         self.tracker_digit_templates = self._load_simple_templates(self.templates_dir / "digits_tracker")
+        self.joker_templates = self._load_simple_templates(self.templates_dir / "jokers")
+        self.classic_tracker = self._load_simple_templates(self.templates_dir / "tracker_classic")
         self.button_templates = self._load_simple_templates(self.templates_dir / "buttons")
         self.badge_templates = self._load_simple_templates(self.templates_dir / "badges")
         self.popup_templates = self._load_simple_templates(self.templates_dir / "popups")
@@ -425,6 +434,48 @@ class OpenCVDetector:
             return None
         return value
 
+    def detect_jokers(self, frame: np.ndarray) -> Optional[Tuple[int, int]]:
+        """Read only the two joker columns of the expanded classic 2400x1080 tracker."""
+        bank = self.joker_templates
+        if frame.shape != (1080, 2400, 3) or not {"header", "0", "1"} <= bank.keys():
+            return None
+
+        def score(area, key):
+            return cv2.minMaxLoc(cv2.matchTemplate(
+                area, bank[key][0], cv2.TM_CCOEFF_NORMED))[1]
+
+        if score(frame[2:51, 662:818], "header") < .93:
+            return None
+        counts = []
+        for x in (700, 779):
+            cell = frame[55:103, x-19:x+19]
+            zero, one = score(cell, "0"), score(cell, "1")
+            if max(zero, one) < .90 or abs(zero - one) < .15:
+                return None
+            counts.append(int(one > zero))
+        return counts[0], counts[1]
+
+    def read_classic_tracker(self, frame):
+        """Read all 15 columns for turn-level comparison. The first two are wider."""
+        bank = self.classic_tracker
+        if frame.shape != (1080, 2400, 3) or not {"header", "0", "1", "2", "3", "4"} <= bank.keys():
+            return None
+        header = cv2.matchTemplate(frame[2:51, 663:1550], bank["header"][0], cv2.TM_CCOEFF_NORMED)
+        if cv2.minMaxLoc(header)[1] < .94:
+            return None
+        centers = (700, 779, 845, 901, 958, 1015, 1070, 1127, 1184, 1241, 1297, 1352, 1410, 1466, 1520)
+        counts = {}
+        for rank, x in zip(TRACKER_COLUMN_ORDER, centers):
+            roi = frame[55:103, x-20:x+20]
+            scores = [cv2.minMaxLoc(cv2.matchTemplate(
+                roi, bank[str(i)][0], cv2.TM_CCOEFF_NORMED))[1] for i in range(5)]
+            value = scores.index(max(scores))
+            if (scores[value] < .91 or scores[value] - sorted(scores)[-2] < .10
+                    or (rank in ("BJ", "SJ") and value > 1)):
+                return None
+            counts[rank] = value
+        return counts
+
     def detect_tracker_counts(self, frame: np.ndarray) -> Optional[Dict[str, int]]:
         """识别顶部记牌器 15 列数字。
 
@@ -580,6 +631,25 @@ class OpenCVDetector:
             log_warning(logger, "E_VISION_LOW_CONF",
                         "倒计时两处 ROI (countdown_call/countdown_follow) 均读不到数字, countdown_s=None")
 
+    def classic_count(self, frame, seat):
+        if frame.shape[:2] != (1080, 2400) or len(self.classic_counts) != 20:
+            return None
+        x = {"left": 801, "right": 1598}[seat]
+        roi = frame[458:530, x-30:x+30]
+        gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+        scores = []
+        for number, template in self.classic_counts.items():
+            if template is None:
+                return None
+            channel = roi[:, :, 0] if number <= 2 else gray
+            match = cv2.matchTemplate(channel, template, cv2.TM_CCOEFF_NORMED)
+            scores.append((cv2.minMaxLoc(match)[1], number))
+        scores.sort(reverse=True)
+        score, number = scores[0]
+        if score >= .90 and score - scores[1][0] >= .06:
+            return number
+        return None
+
     def detect_aux_only(self, frame: np.ndarray) -> DetectionResult:
         """只做非牌类识别 (场次模式/剩余张数/记牌器/按钮/徽章/倒计时)。
 
@@ -597,7 +667,12 @@ class OpenCVDetector:
                                            self.rem_digit_templates, multi_digit=True)
         det.right_count = self.detect_digit(frame, self.regions.require_box("right_count"),
                                             self.rem_digit_templates, multi_digit=True)
+        if det.left_count is None:
+            det.left_count = self.classic_count(frame, "left")
+        if det.right_count is None:
+            det.right_count = self.classic_count(frame, "right")
         det.tracker_counts = self.detect_tracker_counts(frame)
+        det.joker_counts = self.detect_jokers(frame)
 
         # 倒计时 (B3)
         self._detect_countdown(frame, det)

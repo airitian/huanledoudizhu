@@ -1,0 +1,9 @@
+net 分数未标定 (net_calibrated=false): 叫牌/加倍一律使用经典 EV, net 原始分只记录不参与决策; 标定前不得把 net 分与经典阈值比较
+standard old 0.2 7200 matched {'no_call': 3736, 'no_rob': 2805, 'call': 2407, 'rob': 453}
+standard new 0.1 7200 matched {'call': 2988, 'no_rob': 2773, 'no_call': 2806, 'rob': 424}
+net 分数未标定 (net_calibrated=false): 叫牌/加倍一律使用经典 EV, net 原始分只记录不参与决策; 标定前不得把 net 分与经典阈值比较
+active old 0.2 2400 matched {'no_call': 917, 'rob': 210, 'no_rob': 1078, 'call': 626}
+active new 0.1 2400 matched {'no_call': 693, 'rob': 204, 'no_rob': 1122, 'call': 802}
+net 分数未标定 (net_calibrated=false): 叫牌/加倍一律使用经典 EV, net 原始分只记录不参与决策; 标定前不得把 net 分与经典阈值比较
+tight old 0.2 2400 matched {'no_rob': 798, 'call': 1008, 'no_call': 1516, 'rob': 105}
+tight new 0.1 2400 matched {'no_rob': 762, 'call': 1201, 'no_call': 1124, 'rob': 94}

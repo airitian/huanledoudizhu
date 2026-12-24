@@ -1,5 +1,25 @@
 # huanledoudizhu — 欢乐斗地主手机安卓版 AI 自动打牌系统
 
+## 从这里接手训练
+
+先读 [AI 训练交接指南](AI_HANDOFF.md)。内含环境安装、可直接解压的 120 局训练样本、三个角色的微调方法、同牌评估、历史实验和下一轮建议。离线训练无需手机。最新基线使用三套 DouZero WP 权重、15 类 YOLO 和 0.10 的首叫门槛。
+
+- [获取并校验权重](models/README.md) · [训练样本与实测记录](experiments/training_smoke/) · [12,000 组竞叫对照](experiments/wp_20261224/landlord_model_report.md)
+- 已有 Python 3.11 环境时，在仓库根目录执行以下命令可完成一次地主下家训练和独立评估。输出保存在 `artifacts/`，不会自动修改手机配置。
+
+```bash
+python -m pip install -r requirements-training.txt
+python -m scripts.prepare_assets
+python -m zipfile -e experiments/training_smoke/self_play_120.zip artifacts/example
+python -m scripts.train_wp --data artifacts/example/train.jsonl --role landlord_down --out artifacts/down-demo
+python -m scripts.evaluate_wp --run artifacts/down-demo --seed 2200000 --games 120
+```
+
+## 原项目说明
+
+以下保留原始架构与开发历史。涉及权重、启动方式和视觉参数时，优先采用本分支的交接指南和 `config/` 配置。
+
+
 基于《欢乐斗地主手机版 AI 自动打牌完整方案 (修订版 v2.2)》，参考 [kwai/DouZero](https://github.com/kwai/DouZero) 与 [Liberations/DouZero_For_HLDDZ_FullAuto](https://github.com/Liberations/DouZero_For_HLDDZ_FullAuto) 设计的**五层解耦 + 独立日志评估层**安卓自动化项目。
 
 > **核心定位**: 电脑做大脑，手机做手。通过 USB/ADB 连接安卓手机，低延迟流式取帧识牌，本地执行 **EV 叫牌/加倍 + DouZero 强基座 + 残局 Alpha-Beta/PIMC 算杀 + 纯规则兜底**，再用 `uiautomator2` 带随机抖动点击回传手机。不读内存、不抓包、不修改游戏数据。

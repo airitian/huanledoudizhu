@@ -1,15 +1,15 @@
 """经典场 EV 叫牌/抢地主与局前加倍/明牌决策模块 (方案第 21-22 页)。
 
 设计要点 (M7/M12, 审计后):
-1. 仅适用于 classic (经典洗牌模式)，经典 EV 阈值沿用原项目 data.json 经典口径:
-   - 无人叫过 > 0.20 叫地主 (等于 0.20 不叫)
+1. 仅适用于 classic (经典洗牌模式)，经典 EV 阈值由 config/strategy.yaml 的 bid_double 提供。
+   - 无人叫过且评分 > 0.10 时叫地主。缺少配置时回退到经典值 0.20，等于门槛不叫。
    - 有人叫过 >= 0.40 抢地主 (等于 0.40 即抢)
    - 自己叫过被抢 > 0.50 再抢 (等于 0.50 不再抢)
    - 明牌阈值 1.50 (仅地主)
 2. net 分数未标定前一律不用: decide_bid/decide_double 只用经典 EV 决策。
    DouZero_For_HLDDZ_FullAuto 的 bid_weights.pkl / landlord_weights.pkl /
    farmer_weights.pkl 若存在, 仅加载后做探针校验与 DEBUG 记录, 其原始分
-   绝不直接与经典阈值 (0.20/0.40/0.50 叫抢、0.35/0.85/0.30/0.80 加倍、
+   绝不直接与经典阈值 (叫抢门槛、0.35/0.85/0.30/0.80 加倍、
    1.50 明牌) 比较 —— 两者量纲不同, 直接比较是错的。
    标定钩子: 只有当调用方以代码传入标定映射 net_calibration (把 net 原始
    分映射到经典 EV 量纲) 且映射与 net 专属阈值通过 load 时校验
@@ -37,11 +37,47 @@ from typing import Callable, Dict, Optional, Sequence
 
 import numpy as np
 
-from game.card_rules import ranks_to_env
+from game.card_rules import ranks_to_env, is_valid_card_multiset
 from strategy.douzero_models import HAS_TORCH, cards2array
 from utils.logging_setup import get_logger, log_error, log_warning
 
 logger = get_logger("strategy.bid_double")
+
+
+BID_BUTTONS = {"call", "no_call", "rob", "no_rob"}
+
+
+def opening_bid(evaluator, hand, buttons, already_called=False):
+    keys = set(buttons)
+    if keys not in ({"call", "no_call"}, {"rob", "no_rob"}):
+        return None
+    if len(hand) != 17 or not is_valid_card_multiset(hand):
+        return None
+    if any(b.confidence < .80 for b in buttons.values()):
+        return None
+    if [ranks_to_env([c])[0] for c in hand] != sorted(ranks_to_env(hand), reverse=True):
+        return None
+    return evaluator.decide_bid(hand, someone_called="rob" in keys, i_already_called=already_called)
+
+
+class BidRound:
+    """Only commit a stage once the matching button has actually been tapped."""
+    def __init__(self):
+        self.hand = ()
+        self.actions = {}
+
+    def propose(self, evaluator, hand, buttons):
+        stage = "rob" if "rob" in buttons else "call"
+        same = self.hand == tuple(hand)
+        if same and stage in self.actions:
+            return None
+        return opening_bid(evaluator, hand, buttons, same and self.actions.get("call") == "call")
+
+    def commit(self, hand, action):
+        if self.hand != tuple(hand):
+            self.actions.clear()
+            self.hand = tuple(hand)
+        self.actions[action.removeprefix("no_")] = action
 
 if HAS_TORCH:
     import torch
@@ -143,7 +179,7 @@ def estimate_hand_turns(hand_env: Sequence[int]) -> int:
 
 
 def compute_classic_hand_ev(hand_env: Sequence[int]) -> float:
-    """经典洗牌模式独立 EV 评分 (启发式加权和, 0.2/0.4/0.5 为叫/抢阈值)。
+    """经典洗牌模式独立 EV 评分 (启发式加权和，叫抢阈值由 BidDoubleEvaluator 读取)。
 
     取值范围 (M7 修正): 旧文档称 [-1.0, +2.0] 是错的。本分是无界加权和
     (王炸 +0.72、每炸 +0.48、手数项 (7.5-turns)*0.085 等), 实测弱牌约 -0.48,

@@ -1,0 +1,17 @@
+seed,turn,before_source,before_move,before_win,after_win,before_ms,after_ms
+1140002,47,endgame,A,1,1,16.0,0.0
+1140050,41,endgame,A A,1,1,0.0,15.0
+1140091,29,teammate_lead_protection,pass,1,1,0.0,0.0
+1140117,32,teammate_lead_protection,pass,1,1,0.0,0.0
+1140133,20,teammate_lead_protection,pass,1,1,0.0,0.0
+1140164,32,teammate_lead_protection,pass,1,1,0.0,0.0
+1140208,53,two_turn_finish,9,1,1,0.0,0.0
+1140226,38,endgame,2,0,1,16.0,0.0
+1140233,35,endgame,5 5,1,1,16.0,0.0
+1140263,56,endgame,K K,1,1,0.0,0.0
+1140301,35,endgame,K K,1,1,0.0,0.0
+1140340,44,endgame,8 8 8 8,1,1,0.0,0.0
+1140358,47,endgame,pass,1,1,390.0,0.0
+1140410,29,teammate_lead_protection,pass,1,1,0.0,0.0
+1140411,59,two_turn_finish,Q Q,1,1,0.0,0.0
+1140423,41,teammate_lead_protection,pass,1,1,0.0,0.0

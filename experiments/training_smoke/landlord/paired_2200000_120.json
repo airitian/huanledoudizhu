@@ -1,0 +1,12 @@
+{
+  "role": "landlord",
+  "seed": 2200000,
+  "games": 120,
+  "baseline_wins": 55,
+  "candidate_wins": 54,
+  "gain": 0,
+  "loss": 1,
+  "delta_pp": -0.8333333333333334,
+  "approximate_ci95_pp": null,
+  "candidate_sha256": "ed45ce210ee7910ec515acd78a6d8e7e665f59e501ef9d3d0b0049381efd653c"
+}

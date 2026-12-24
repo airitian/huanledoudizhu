@@ -45,10 +45,12 @@ class EndgameSolver:
         timeout_s: float = 1.5,
         pimc_samples: int = 6,
         max_depth: int = 18,
+        sampling_seed: Optional[int] = None,
     ) -> None:
         self.timeout_s = timeout_s
         self.pimc_samples = max(1, pimc_samples)
         self.max_depth = max_depth
+        self.sampling_seed = sampling_seed
 
     def solve(
         self,
@@ -216,14 +218,14 @@ class EndgameSolver:
             }]
 
         # PIMC 信念采样: 只对剩余未知牌采样, 明牌固定不动;
-        # 种子来自对局状态哈希 + 当前时间, 不固定
+        # 默认使用当前时间。离线同牌对照可指定相同的采样种子。
         seed = (
             hash((
                 tuple(sorted(unknown_cards_env)),
                 tuple(sorted(my_hand_env)),
                 n1, n2, tuple(k1), tuple(k2),
             ))
-            ^ time.time_ns()
+            ^ (time.time_ns() if self.sampling_seed is None else self.sampling_seed)
         ) & ((1 << 64) - 1)
         rng = random.Random(seed)
         worlds: List[Dict[str, Tuple[int, ...]]] = []

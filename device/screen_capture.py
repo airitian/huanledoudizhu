@@ -78,8 +78,8 @@ class ScreenCapture:
             if self._start_scrcpy_stream():
                 logger.info("采集后端=scrcpy 流式取帧 (目标 <50ms)")
                 return self.active_backend
-            log_error(logger, "E_CAPTURE_TIMEOUT", "配置指定 scrcpy 但启动失败, 检查是否已安装 scrcpy-client/adbutils")
-            raise RuntimeError("配置指定 scrcpy 流式取帧，但未能启动 scrcpy-client。请安装: pip install scrcpy-client adbutils")
+            log_error(logger, "E_CAPTURE_TIMEOUT", "配置指定 scrcpy 但启动失败, 检查scrcpy-server 和 av")
+            raise RuntimeError("配置指定 scrcpy 流式取帧，但未能启动视频流。请检查 scrcpy-server 和 av")
 
         if self.requested_backend == "minicap":
             if self._start_minicap_stream():
@@ -106,7 +106,7 @@ class ScreenCapture:
                           self.measured_u2_ms)
                 raise RuntimeError(
                     f"uiautomator2 单帧截屏平均耗时 {self.measured_u2_ms:.1f}ms，超过方案红线 {self.max_frame_ms:.0f}ms，"
-                    "且 scrcpy/minicap 流式取帧均不可用。请安装 scrcpy-client (pip install scrcpy-client adbutils) "
+                    "且 scrcpy/minicap 流式取帧均不可用。请检查 tools/scrcpy-server-v5.1 和 av "
                     "或启动 minicap 流式服务后再运行。"
                 )
             self.active_backend = "u2_screenshot"
@@ -125,7 +125,7 @@ class ScreenCapture:
                 return self.active_backend
             raise RuntimeError(
                 f"uiautomator2 单帧截屏平均耗时 {self.measured_u2_ms:.1f}ms，超过方案红线 {self.max_frame_ms:.0f}ms！"
-                "请安装 scrcpy-client (pip install scrcpy-client adbutils) 或启动 minicap 流式服务后再运行。"
+                "请检查 tools/scrcpy-server-v5.1 和 av 或启动 minicap 流式服务后再运行。"
             )
 
         self.active_backend = "u2_screenshot"
@@ -158,21 +158,8 @@ class ScreenCapture:
 
     def _start_scrcpy_stream(self) -> bool:
         try:
-            import adbutils  # type: ignore
-            import scrcpy    # type: ignore
-        except ImportError:
-            return False
-
-        try:
-            sc_cfg = self.cfg.get("scrcpy", {})
-            adb = adbutils.AdbClient(host="127.0.0.1", port=5037)
-            dev = adb.device(serial=self.client.serial) if self.client.serial else adb.device()
-            sc = scrcpy.Client(
-                device=dev,
-                max_width=int(sc_cfg.get("max_width", 1200)),
-                bitrate=int(sc_cfg.get("bitrate", 4000000)),
-                max_fps=int(sc_cfg.get("max_fps", 20)),
-            )
+            from device.scrcpy_video import VideoStream
+            sc = VideoStream(self.client.serial, self.cfg.get("scrcpy", {}))
 
             def _on_frame(frame: Optional[np.ndarray]) -> None:
                 if frame is None:
@@ -183,22 +170,24 @@ class ScreenCapture:
                     self._latest_frame = cropped
                     self._latest_ts = time.monotonic()
 
-            sc.add_listener(scrcpy.EVENT_FRAME, _on_frame)
-            sc.start(threaded=True)
-            self._scrcpy_client = sc
-            self.active_backend = "scrcpy"
+            def _on_end():
+                self.backend_dead = True
+                logger.warning("scrcpy 视频流结束: %s", sc.error)
+
             self._reset_stream_state()
-            # 等待首帧到达 (最多 3 秒)
-            deadline = time.monotonic() + 3.0
-            while time.monotonic() < deadline:
+            self._scrcpy_client = sc
+            sc.start(_on_frame, _on_end)
+            deadline = time.monotonic() + 4.0
+            while time.monotonic() < deadline and not self.backend_dead:
                 with self._lock:
                     if self._latest_frame is not None:
+                        self.active_backend = "scrcpy"
                         return True
                 time.sleep(0.03)
-            self.stop()
-            return False
+            raise RuntimeError(sc.error or "等待首帧超时")
         except Exception as exc:
-            log_warning(logger, "E_CAPTURE_TIMEOUT", "scrcpy 流启动失败, 将回退测速 u2/尝试 minicap: %s", exc)
+            self.stop()
+            log_warning(logger, "E_CAPTURE_TIMEOUT", "scrcpy 流启动失败: %s", exc)
             return False
 
     def _start_minicap_stream(self) -> bool:
@@ -294,6 +283,12 @@ class ScreenCapture:
             self._watchdog_restarted = True
             log_error(logger, "E_CAPTURE_TIMEOUT", "看门狗重启流式后端 %s 失败, 采集已不可用", backend)
         return ok
+
+    @property
+    def frame_timestamp(self) -> float:
+        """Monotonic arrival time of the latest decoded frame, even on a static screen."""
+        with self._lock:
+            return self._latest_ts
 
     def _stream_age_ms(self) -> float:
         """距最新帧的年龄 (ms); 从未收到帧时按流启动时刻计时, 未启动为 inf。"""

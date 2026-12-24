@@ -11,7 +11,6 @@ import pytest
 from strategy.douzero_models import HAS_TORCH, encode_douzero_resnet_obs
 from strategy.engine_adapter import DouZeroAdapter
 
-WEIGHTS = Path("models/douzero")
 
 INFOSET = {
     "player_position": "landlord",
@@ -51,15 +50,20 @@ def test_infer_architecture_from_real_key_names():
 
 @pytest.mark.skipif(not HAS_TORCH, reason="未安装 torch")
 def test_real_weights_load_and_act():
-    files = ["resnet_landlord.ckpt", "resnet_landlord_up.ckpt", "resnet_landlord_down.ckpt"]
-    if not all((WEIGHTS / f).exists() for f in files):
-        pytest.skip("未下载 DouZero ResNet 权重")
     from utils.config_loader import load_config
     from strategy.engine_adapter import create_engine_adapter
 
-    eng = create_engine_adapter(load_config("config").strategy["engine"])
+    cfg = load_config("config").strategy["engine"]
+    paths = cfg["douzero"]["model_paths"]
+    if not all(Path(path).is_file() for path in paths.values()):
+        pytest.skip("Run python -m scripts.prepare_assets to test the active checkpoints")
+    eng = create_engine_adapter(cfg)
     assert eng.load_errors == {}
     assert all(eng.is_ready(p) for p in ("landlord", "landlord_up", "landlord_down"))
-    assert set(eng.model_archs.values()) == {"resnet_hlddz"}
+    # The active configuration may use either the ResNet baseline or an
+    # official DouZero LSTM checkpoint. Architecture is inferred from keys.
+    assert eng.model_archs["landlord"] in {"resnet_hlddz", "lstm"}
+    assert eng.model_archs["landlord_up"] in {"resnet_hlddz", "lstm"}
+    assert eng.model_archs["landlord_down"] in {"resnet_hlddz", "lstm"}
     action, score = eng.act(INFOSET, ACTIONS)
     assert action in ACTIONS and np.isfinite(score)

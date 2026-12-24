@@ -4,7 +4,7 @@
 1. ADB 可见设备并打印分辨率、自动识别有效游戏画布 (剔除刘海/黑边)。
 2. 连续 100 次取帧失败率 0%，单帧平均耗时 < 300ms (超线提示切 scrcpy/minicap 流式，目标 < 50ms)。
 3. 流式取帧 distinct 帧验收 (M23): 在固定 5s 窗口内统计*不同*帧的数量
-   (帧内容哈希变化才算新帧) 与新帧到达间隔; 窗口内无新帧即判定失败
+   (按解码时间计数，内容变化单独统计) 与新帧到达间隔; 窗口内无新帧即判定失败
    (旧版只数 latest() 调用次数, 画面卡住也会"通过")。
 4. 触控能力验收 (M23): 默认不再点屏幕中心 (0.5, 0.5) —— 中心可能是
    手牌/按钮区, 误触有风险。默认改为 u2 触控通道检查: 能读到设备信息、
@@ -89,10 +89,20 @@ def main() -> int:
     args = parser.parse_args()
 
     cfg = load_config(_resolve_config_dir(args.config_dir))
+    if args.frames < 1 or args.stream_window <= 0:
+        parser.error("采样数和时间窗口必须为正")
     devices = AdbDeviceClient.list_adb_devices()
     print(f"[1/5] ADB 在线设备: {devices}")
 
     client = AdbDeviceClient(cfg.device)
+    if client.serial and client.serial not in devices:
+        print("请连接已授权的手机并开启 USB 调试。")
+        return 1
+    import uiautomator2 as u2
+    device = u2.connect(client.serial) if client.serial else u2.connect()
+    if not device.info.get("screenOn") or device.app_current().get("package") != client.app_package:
+        print("请解锁手机，打开腾讯欢乐斗地主并停在横屏大厅。")
+        return 1
     info = client.connect()
     print(
         f"[2/5] 设备已连接: {info.get('displayWidth')}x{info.get('displayHeight')} | "
@@ -106,10 +116,20 @@ def main() -> int:
     failures = 0
     latencies = []
     sample_saved = False
+    previous_ts = 0.0
     try:
         for i in range(args.frames):
+            if backend != "u2_screenshot":
+                deadline = time.monotonic() + 1.5
+                while cap.frame_timestamp <= previous_ts and time.monotonic() < deadline:
+                    time.sleep(0.005)
+                if cap.frame_timestamp <= previous_ts:
+                    print("      无新视频帧，停止测速")
+                    failures += args.frames - i
+                    break
             t0 = time.monotonic()
             frame, age_ms = cap.latest()
+            previous_ts = cap.frame_timestamp
             dt_ms = (time.monotonic() - t0) * 1000.0
             if frame is None:
                 failures += 1
@@ -118,7 +138,10 @@ def main() -> int:
                 if not sample_saved:
                     out = REPO_ROOT / "logs/verify_sample.png"
                     out.parent.mkdir(parents=True, exist_ok=True)
-                    cv2.imwrite(str(out), frame)
+                    ok, buf = cv2.imencode(".png", frame)
+                    if not ok:
+                        raise ValueError("截图编码失败")
+                    out.write_bytes(buf.tobytes())
                     sample_saved = True
     finally:
         cap.stop()
@@ -126,7 +149,8 @@ def main() -> int:
     avg_ms = sum(latencies) / max(1, len(latencies))
     max_ms = max(latencies) if latencies else 0.0
     fail_rate = failures / max(1, args.frames)
-    print(f"      连续 {args.frames} 帧测速: 失败={failures} ({fail_rate*100:.1f}%), 平均={avg_ms:.1f}ms, 最大={max_ms:.1f}ms")
+    metric = "截图耗时" if backend == "u2_screenshot" else "解码后帧龄"
+    print(f"      连续 {args.frames} 帧测速 ({metric}): 失败={failures} ({fail_rate*100:.1f}%), 平均={avg_ms:.1f}ms, 最大={max_ms:.1f}ms")
 
     red_line = float(cfg.device.get("capture", {}).get("max_frame_ms", 300.0))
     latency_ok = failures == 0 and avg_ms <= red_line
@@ -137,9 +161,7 @@ def main() -> int:
 
     # [4/5] 流式 distinct 帧验收: 固定窗口内数*新到达*的帧, 画面卡住即失败。
     # "新帧"按后端区分 (只数 latest() 调用次数会在流卡住时误判通过):
-    # - scrcpy/minicap 流式: latest() 返回缓存的最新帧, 用返回的 age_ms
-    #   判断 —— age 接近 0 表示刚到达一帧新帧, age 持续增大表示流已卡住;
-    #   同时用内容指纹做交叉验证 (静态大厅内容不变是指纹不变, 不是卡住)。
+    # - scrcpy/minicap 按新帧解码时刻计数，不重复计算缓存帧。
     # - u2_screenshot: 每次 latest() 都是一次真实新截屏, 成功调用即算新帧。
     print(f"[4/5] 流式 distinct 帧验收: {args.stream_window:.0f}s 窗口内统计新到达帧与到达间隔")
     stream_ok = False
@@ -154,7 +176,7 @@ def main() -> int:
             deadline = time.monotonic() + args.stream_window
             last_fp = None
             last_new_ts = None
-            prev_age = None
+            previous_ts = cap2.frame_timestamp
             while time.monotonic() < deadline:
                 frame, age_ms = cap2.latest()
                 now = time.monotonic()
@@ -169,9 +191,9 @@ def main() -> int:
                 if backend2 == "u2_screenshot":
                     is_new = True
                 else:
-                    # 流式: age 回落到接近 0 说明刚到新帧; age 单调增大说明无新帧
-                    is_new = age_ms < 200.0 and (prev_age is None or age_ms < prev_age)
-                prev_age = age_ms
+                    ts = cap2.frame_timestamp
+                    is_new = ts > previous_ts
+                    previous_ts = ts
                 if is_new:
                     if last_new_ts is not None:
                         intervals.append(now - last_new_ts)

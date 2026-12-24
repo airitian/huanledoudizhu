@@ -91,10 +91,11 @@ def process_action_seq(sequence: Sequence[Sequence[int]], length: int = 15) -> L
     return seq
 
 
-def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Sequence[int]]) -> Tuple[np.ndarray, np.ndarray]:
+def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Sequence[int]],
+                       *, shared_history: bool = False) -> Tuple[np.ndarray, np.ndarray]:
     """生成 DouZero 推理所需的 (z_batch, x_batch)。
 
-    z_batch: (num_legal, 5, 162)
+    z_batch: (num_legal, 5, 162)，共享同一手的牌史时为 (1, 5, 162)
     x_batch: (num_legal, 373) for landlord, (num_legal, 484) for farmer
     """
     position = str(infoset["player_position"])
@@ -156,7 +157,7 @@ def encode_douzero_obs(infoset: Dict[str, object], legal_actions: Sequence[Seque
     x_batch = np.hstack((np.repeat(x_no_action[np.newaxis, :], num_legal, axis=0), my_action_batch))
 
     z = action_seq_list2array(process_action_seq(infoset["card_play_action_seq"]))  # type: ignore[arg-type]
-    z_batch = np.repeat(z[np.newaxis, :, :], num_legal, axis=0)
+    z_batch = z[np.newaxis] if shared_history else np.repeat(z[np.newaxis], num_legal, axis=0)
     return z_batch, x_batch
 
 
@@ -246,7 +247,7 @@ if HAS_TORCH:
 
         def forward(self, z: "torch.Tensor", x: "torch.Tensor", return_value: bool = False) -> Dict[str, "torch.Tensor"]:
             lstm_out, _ = self.lstm(z)
-            lstm_out = lstm_out[:, -1, :]
+            lstm_out = lstm_out[:, -1, :].expand(x.size(0), -1)
             x = torch.cat([lstm_out, x], dim=-1)
             x = torch.relu(self.dense1(x))
             x = torch.relu(self.dense2(x))
@@ -273,7 +274,7 @@ if HAS_TORCH:
 
         def forward(self, z: "torch.Tensor", x: "torch.Tensor", return_value: bool = False) -> Dict[str, "torch.Tensor"]:
             lstm_out, _ = self.lstm(z)
-            lstm_out = lstm_out[:, -1, :]
+            lstm_out = lstm_out[:, -1, :].expand(x.size(0), -1)
             x = torch.cat([lstm_out, x], dim=-1)
             x = torch.relu(self.dense1(x))
             x = torch.relu(self.dense2(x))

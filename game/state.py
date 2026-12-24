@@ -72,6 +72,8 @@ class GameState:
 
         # 记牌器上一帧权威计数 (15 列: 点数 -> 两家对手合计剩余张数)
         self.last_tracker_counts: Optional[Dict[str, int]] = None
+        # Current decision only. Big and small joker counts outside my hand.
+        self.joker_counts: Optional[Tuple[int, int]] = None
 
         # 状态同步守恒开关: False 时策略路由第 0 级直接禁调深度模型与算杀
         self.state_synced: bool = False
@@ -211,8 +213,14 @@ class GameState:
         """首手出牌前一次性锁存底牌，锁存后不再重读 (避免置灰误判)。"""
         if self.bottom_cards_locked:
             return True
+        if self.play_history:
+            return False
         if len(bottom_ranks) == 3 and is_valid_card_multiset(bottom_ranks):
-            self.bottom_cards_env = ranks_to_env(bottom_ranks)
+            bottom = ranks_to_env(bottom_ranks)
+            pool = self.my_hand_env if self.landlord_seat == "me" else self.get_unknown_cards_env()
+            if Counter(bottom) - Counter(pool):
+                return False
+            self.bottom_cards_env = bottom
             self.bottom_cards_locked = True
             return True
         return False
@@ -258,6 +266,7 @@ class GameState:
         source: str = "visual",
     ) -> bool:
         """写入一手出牌并进行记牌器差分仲裁 + 54 张守恒校验。"""
+        self.joker_counts = None
         if seat not in ("me", "left", "right"):
             self.mark_desync(f"非法出牌座位: {seat}")
             return False

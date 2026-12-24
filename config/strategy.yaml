@@ -7,9 +7,7 @@
 mode: "classic"
 
 vision:
-  # 第一阶段使用 opencv，第二阶段完成训练后可切为 yolo
-  # 2026-12-18 切换为 yolo: 现有权重 models/yolo_cards_28.pt 即 1280 版
-  # (端到端 86.2%, 优于 opencv 模板方案)。切换前已用 60 张截图离线验证。
+  # 当前使用 cards15 的点数检测权重，手牌带和出牌带分别裁剪。
   detector: "yolo"
   # OpenCV 模式选项: 仅 split_28 (28 类红黑角标独立模板);
   # binary_15 已删除 (审计 M19), 选它会在检测器初始化时直接报错。
@@ -31,7 +29,7 @@ vision:
     # 手牌: 15 类点数权重 (只认点数, 花色无规则意义)。该权重按手牌带裁剪图训练,
     # 推理必须同样裁剪 (hand_crop), 否则牌角尺度与训练不一致。
     weights_path: "models/yolo_cards_15.pt"
-    hand_crop: "480,600,2260,900"
+    hand_crop: "288,600,2260,900"
     # 出牌带 (左右两家出牌区)。同一套 15 类权重裁剪推理, 实测检出 82% (68/83);
     # 整帧推理只有 33%, 旧 28 类权重整帧推理只有 49%。
     played_crop: "660,235,1740,460"
@@ -73,12 +71,11 @@ engine:
   douzero:
     # 架构由权重 state-dict 键名推断, 不再按文件名切换
     # (见 strategy/engine_adapter.py, 审计 M9 修复)。
-    # 当前用 DouZero_For_HLDDZ_FullAuto 的 ResNet 权重, 键名 conv1/layer1-3/linear1-4
-    # 会命中 "resnet_hlddz" 结构并配上 encode_douzero_resnet_obs 编码。
     model_paths:
-      landlord: "models/douzero/resnet_landlord.ckpt"
-      landlord_up: "models/douzero/resnet_landlord_up.ckpt"
-      landlord_down: "models/douzero/resnet_landlord_down.ckpt"
+      # 三个角色均使用官方 DouZero-WP 胜率权重，地主在同牌对照中优于当前 ResNet。
+      landlord: "models/douzero_official/douzero_WP/landlord.ckpt"
+      landlord_up: "models/douzero_official/douzero_WP/landlord_up.ckpt"
+      landlord_down: "models/douzero_official/douzero_WP/landlord_down.ckpt"
   perfectdou:
     enabled: false
     ipc_endpoint: "http://127.0.0.1:18080/act"  # WSL2 / Docker 跨进程服务地址
@@ -88,8 +85,8 @@ engine:
     weights_dir: "models/alphadou"
 
 bid_double:
-  # 经典场静态阈值 (源自 DouZero_For_HLDDZ_FullAuto data.json，仅保留 classic)
-  call_threshold: 0.20          # 没人叫过 > 0.2 叫地主
+  # 经典场静态阈值。首叫经过 WP 离线对照，抢和再抢沿用经典值。
+  call_threshold: 0.10          # 无人叫过且评分严格大于 0.10 时叫地主
   rob_threshold: 0.40           # 有人叫过 >= 0.4 抢地主
   rerob_threshold: 0.50         # 自己叫过被抢 > 0.5 再抢
   mingpai_threshold: 1.50       # 仅地主局前分超过 1.5 时考虑明牌
@@ -99,9 +96,20 @@ bid_double:
   farmer_double_ev: 0.30
   farmer_super_double_ev: 0.80
   # 可选加载 DouZero_For_HLDDZ_FullAuto 预训练网络权重 (缺文件时自动走内置经典 EV 评分模型)
-  bid_weights_path: "models/douzero/bid_weights.pkl"
-  landlord_pre_weights_path: "models/douzero/landlord_weights.pkl"
-  farmer_pre_weights_path: "models/douzero/farmer_weights.pkl"
+  bid_weights_path: null  # 上游可选网络结构不匹配，使用内置经典 EV
+  landlord_pre_weights_path: null  # 上游可选网络结构不匹配，使用内置经典 EV
+  farmer_pre_weights_path: null  # 上游可选网络结构不匹配，使用内置经典 EV
+
+# 确认能收尾再主动开炸。地主只剩一两张时检查是否会直接送走。
+bomb_control: true
+exit_guard: true
+partner_last_card: true  # 地主已过，作为下家让队友自由领出最后一张
+pressure_review: true  # 地主余 3 至 6 张、队友已过时复核让牌风险
+cover_finish: true  # 农民接地主后可一手走完，复核仅有小概率反炸的机会
+hold_bombs: false  # 实验选项，开局有普通散牌可接小单时不炸
+# 地主只剩少量牌且地主下家有合法应对时，避免模型过牌错过最后拦截机会
+farmer_down_cover: false
+farmer_down_cover_max_left: 4
 
 endgame:
   enabled: true
@@ -117,7 +125,7 @@ execution:
   max_select_corrections: 2
   # 选牌上浮阈值缩放因子 (默认 1.0 = 直接用标定的 card_selected_offset_y;
   # 旧代码未文档化的 *0.55 已删除, 如需缩放须在这里显式配置并写明标定依据)
-  selected_offset_factor: 1.0
+  selected_offset_factor: 0.45  # 牌面上移 29px 时 YOLO 框中心仅上移 17–18px，判定阈值约 13px
   # 阶段三未完成全部 TBD 标定时，允许 --allow-partial-tbd 仅在人工进房调试
   strict_tbd_check: true
 

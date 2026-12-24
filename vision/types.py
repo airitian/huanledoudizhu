@@ -72,6 +72,7 @@ class DetectionResult:
     mode_unknown: bool = True
     history_confident: bool = True
     confidence: float = 0.0
+    joker_counts: Optional[Tuple[int, int]] = None  # 大王、小王，独立于完整记牌器
 
     def button_names(self) -> List[str]:
         return list(self.buttons.keys())
@@ -87,6 +88,7 @@ class DetectionResult:
             "left_count": self.left_count,
             "right_count": self.right_count,
             "tracker_counts": self.tracker_counts,
+            "joker_counts": self.joker_counts,
             "landlord_seat": self.landlord_seat,
             "turn_seat": self.turn_seat,
             "countdown_s": self.countdown_s,

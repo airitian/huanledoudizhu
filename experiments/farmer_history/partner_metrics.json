@@ -1,0 +1,79 @@
+{
+  "up": {
+    "one": {
+      "n": 1200,
+      "before": 680,
+      "after": 682,
+      "gain": 2,
+      "loss": 0,
+      "delta_pp": 0.167,
+      "paired_exact_p": 0.5,
+      "triggered": 11,
+      "flipped_seeds": [
+        1210170,
+        1210889
+      ]
+    },
+    "model": {
+      "n": 1200,
+      "before": 680,
+      "after": 681,
+      "gain": 2,
+      "loss": 1,
+      "delta_pp": 0.083,
+      "paired_exact_p": 1.0,
+      "triggered": 23,
+      "flipped_seeds": [
+        1210170,
+        1210396,
+        1210889
+      ]
+    }
+  },
+  "down": {
+    "one": {
+      "n": 1200,
+      "before": 694,
+      "after": 694,
+      "gain": 0,
+      "loss": 0,
+      "delta_pp": 0.0,
+      "paired_exact_p": 1.0,
+      "triggered": 18,
+      "flipped_seeds": []
+    },
+    "model": {
+      "n": 1200,
+      "before": 694,
+      "after": 695,
+      "gain": 1,
+      "loss": 0,
+      "delta_pp": 0.083,
+      "paired_exact_p": 1.0,
+      "triggered": 33,
+      "flipped_seeds": [
+        1210068
+      ]
+    }
+  },
+  "archived": {
+    "eligible": 16,
+    "before": 15,
+    "after": 16
+  },
+  "guard": {
+    "n": 1200,
+    "before": 723,
+    "after": 723,
+    "gain": 0,
+    "loss": 0,
+    "delta_pp": 0.0,
+    "paired_exact_p": 1.0,
+    "triggered": 30,
+    "flipped_seeds": [],
+    "changed_from": {
+      "endgame": 12
+    },
+    "original_pass": 18
+  }
+}

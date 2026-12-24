@@ -18,3 +18,13 @@ models/**/*.ckpt
 models/**/*.pkl
 models/**/*.pt
 !models/README.md
+
+# Private captures, local runs, models and optional device binaries
+/logs/**
+/artifacts/
+/tools/scrcpy-server-*
+*.ckpt
+*.pth
+*.onnx
+*.pt
+*.pkl

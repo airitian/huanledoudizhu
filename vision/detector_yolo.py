@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import cv2
 import numpy as np
 
 from game.card_rules import is_valid_card_multiset
@@ -123,6 +124,116 @@ class YOLODetector:
         # 注意: 该辅助检测器在模板库为空时同样 fail-fast (见 OpenCVDetector)。
         self._aux_cv = OpenCVDetector(regions, vision_cfg, templates_dir=templates_dir)
 
+        joker = Path(templates_dir) / "hand_cards" / "SJ_2.png"
+        self.small_joker = cv2.imread(str(joker)) if joker.exists() else None
+        self.hand_digits = {}
+        for rank in ("6", "7"):
+            path = Path(templates_dir) / f"digit_{rank}.png"
+            if path.exists():
+                self.hand_digits[rank] = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+
+        def optional_template(name, flag):
+            path = Path(templates_dir) / name
+            return cv2.imread(str(path), flag) if path.exists() else None
+
+        self.played_nine = optional_template("played_nine.png", cv2.IMREAD_GRAYSCALE)
+        self.played_joker = optional_template("played_small_joker.png", cv2.IMREAD_COLOR)
+
+        self.hand_nine = optional_template("hand_nine.png", cv2.IMREAD_GRAYSCALE)
+        three = optional_template("hand_cards/3_black.png", cv2.IMREAD_GRAYSCALE)
+        self.hand_three = three[:76, :48] if three is not None else None
+        five = optional_template("hand_cards/5_black.png", cv2.IMREAD_GRAYSCALE)
+        self.hand_five = five[:78, :48] if five is not None else None
+        two = optional_template("played_cards/2_red.png", cv2.IMREAD_GRAYSCALE)
+        self.played_two = (cv2.resize(two[:77, :48], None, fx=.79, fy=.79,
+                                      interpolation=cv2.INTER_AREA) if two is not None else None)
+        self.played_corrections = {
+            "10": ("9", self.played_nine),
+            "K": ("10", optional_template("played_ten.png", cv2.IMREAD_GRAYSCALE)),
+            "7": ("6", optional_template("played_six.png", cv2.IMREAD_GRAYSCALE)),
+        }
+
+    @staticmethod
+    def _match_print(frame, card, rank, template, y1, y2, half_width):
+        if template is None:
+            return
+        x = round(card.cx)
+        roi = cv2.cvtColor(frame[y1:y2, x-half_width:x+half_width], cv2.COLOR_BGR2GRAY)
+        if roi.shape[0] < template.shape[0] or roi.shape[1] < template.shape[1]:
+            return
+        _, score, _, (dx, _) = cv2.minMaxLoc(
+            cv2.matchTemplate(roi, template, cv2.TM_CCOEFF_NORMED))
+        if score >= 0.95 and abs(dx + template.shape[1]/2 - half_width) <= 13:
+            card.rank = rank
+            card.confidence = min(card.confidence, score)
+
+    def _check_opponent_ranks(self, frame, cards, region):
+        """Cross-check the actual printed numeral, never infer a rank from legality."""
+        if frame.shape[:2] != (1080, 2400):
+            return
+        for card in cards:
+            if card.rank in self.played_corrections:
+                rank, template = self.played_corrections[card.rank]
+                self._match_print(frame, card, rank, template, 245, 375, 40)
+        if cards or self.played_joker is None:
+            return
+        x1, y1, x2, y2 = [int(c * n) for c, n in zip(region, (2400, 1080, 2400, 1080))]
+        roi = frame[y1:y2, x1:x2]
+        h, w = self.played_joker.shape[:2]
+        if roi.shape[0] < h or roi.shape[1] < w:
+            return
+        _, score, _, (dx, dy) = cv2.minMaxLoc(
+            cv2.matchTemplate(roi, self.played_joker, cv2.TM_CCOEFF_NORMED))
+        if score >= 0.97:
+            x, y = x1+dx, y1+dy
+            cards.append(CardInstance("SJ", "joker_black", x+w/2, y+h/2,
+                                      score, (x, y, x+w, y+h)))
+
+    def _recover_small_joker(self, frame, cards):
+        """An adjacent black joker can be missed when both jokers lead the hand."""
+        if self.small_joker is None or frame.shape[:2] != (1080, 2400) or len(cards) != 16:
+            return
+        first, second = sorted(cards, key=lambda c: c.cx)[:2]
+        if first.rank != "BJ" or any(c.rank == "SJ" for c in cards):
+            return
+        if not 155 <= second.cx - first.cx <= 185:
+            return
+        x = int(first.cx) + 45
+        roi = frame[630:905, x:x+85]
+        _, score, _, (dx, dy) = cv2.minMaxLoc(
+            cv2.matchTemplate(roi, self.small_joker, cv2.TM_CCOEFF_NORMED))
+        if score >= 0.96:
+            x1, y1 = x + dx, 630 + dy
+            cards.append(CardInstance("SJ", "joker_black", x1+24, y1+70, score,
+                                      (x1, y1, x1+49, y1+140)))
+
+    def _check_hand_digits(self, frame, cards):
+        # The supplied 15-class weights sometimes label a black six as a seven.
+        # Only change a result when a single glyph matches at the calibrated scale.
+        if frame.shape[:2] != (1080, 2400) or len(self.hand_digits) != 2:
+            return
+        for card in cards:
+            if card.rank == "5":
+                self._match_print(frame, card, "3", self.hand_three, 635, 803, 46)
+            if card.rank == "6":
+                self._match_print(frame, card, "5", self.hand_five, 635, 803, 46)
+            if card.rank == "10":
+                self._match_print(frame, card, "9", self.hand_nine, 635, 803, 46)
+            if card.rank not in self.hand_digits or not card.bbox:
+                continue
+            x, y = int(card.cx), card.bbox[1]
+            roi = frame[max(0, y-18):y+114, max(0, x-36):x+36]
+            if roi.shape[0] < 81 or roi.shape[1] < 52:
+                continue
+            gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+            scores = {r: cv2.minMaxLoc(cv2.matchTemplate(gray, t, cv2.TM_CCOEFF_NORMED))[1]
+                      for r, t in self.hand_digits.items() if t is not None}
+            if len(scores) == 2 and abs(scores["6"] - scores["7"]) > 0.2:
+                rank = max(scores, key=scores.get)
+                if rank != card.rank and scores[rank] >= 0.92:
+                    card.rank = rank
+                    card.confidence = min(card.confidence, scores[rank])
+
     def _check_class_names(self, model, tag: str) -> List[str]:
         """类名格式校验: 权重里的每个类别名必须能被 _parse_card_label 解析。
 
@@ -205,6 +316,42 @@ class YOLODetector:
                 kept.append(c)
         return kept
 
+    def _extend_played_edges(self, frame, played):
+        """Keep the calibrated crop for central ranks. Extend only a clipped row."""
+        if self.played_crop != (660, 235, 1740, 460) or frame.shape[:2] != (1080, 2400):
+            return []
+        row = [c for c in played if c.confidence >= self.conf_th and 300 <= c.cy <= 360]
+        if not any(c.cx < 720 or c.cx > 1680 for c in row):
+            return []
+        wide = self._predict_cards(frame[235:460, 560:1840], dx=560, dy=235, conf=.80)
+        extra = []
+        for side in (-1, 1):
+            half = sorted((c for c in row if (c.cx - 1200)*side > 0),
+                          key=lambda c: -side*c.cx)
+            if len(half) < 4 or not 39 <= (half[0].cx - half[1].cx)*side <= 60:
+                continue
+            edge = half[0]
+            for c in sorted(wide, key=lambda c: side*c.cx):
+                if (660 <= c.cx <= 1740 or abs(c.cy-edge.cy) > 12
+                        or not 39 <= (c.cx-edge.cx)*side <= 60):
+                    continue
+                extra.append(c)
+                edge = c
+        return extra
+
+    def read_classic_tracker(self, frame):
+        return self._aux_cv.read_classic_tracker(frame)
+
+    def read_open_bottom(self, frame: np.ndarray) -> List[str]:
+        """Only accept all three corner ranks at the calibrated tracker positions."""
+        if frame.shape[:2] != (1080, 2400):
+            return []
+        cards = sorted(self._predict_cards(frame[:106, 1550:1740], conf=.75, imgsz=480),
+                       key=lambda c: c.cx)
+        if len(cards) != 3 or any(abs(c.cx-x) > 9 for c, x in zip(cards, (39, 81, 122))):
+            return []
+        return [card.rank for card in cards]
+
     def detect(self, frame: np.ndarray) -> DetectionResult:
         h, w = frame.shape[:2]
         # 只做非牌类识别 (按钮/数字/记牌器/地主标识/场次/倒计时), 不跑 OpenCV
@@ -240,7 +387,22 @@ class YOLODetector:
                 played_box_px = (px1, py1, px2, py2)
                 pband = frame[py1:py2, px1:px2]
                 if pband.size:
-                    all_cards += self._predict_cards(pband, dx=px1, dy=py1)
+                    # 仅对低分的 2 复核同一位置的字形，其余牌仍使用原阈值。
+                    verify_two = (self.played_two is not None and (h, w) == (1080, 2400)
+                                  and self.conf_th == 0.25)
+                    played = self._predict_cards(pband, dx=px1, dy=py1,
+                                                 conf=0.15 if verify_two else self.conf_th)
+                    played.extend(self._extend_played_edges(frame, played))
+                    for card in played:
+                        if card.confidence >= self.conf_th:
+                            all_cards.append(card)
+                        elif verify_two and card.rank == "2" and 301 <= card.cy <= 356:
+                            x = round(card.cx)
+                            roi = cv2.cvtColor(frame[250:385, x-40:x+40], cv2.COLOR_BGR2GRAY)
+                            match = cv2.matchTemplate(roi, self.played_two, cv2.TM_CCOEFF_NORMED)
+                            _, score, _, (dx, _) = cv2.minMaxLoc(match)
+                            if score >= .96 and abs(dx + self.played_two.shape[1]/2 - 40) <= 13:
+                                all_cards.append(card)
 
             my_box_px: Optional[Tuple[int, int, int, int]] = None
             if self.my_played_crop is not None:
@@ -249,10 +411,6 @@ class YOLODetector:
                 mband = frame[my1:my2, mx1:mx2]
                 if mband.size:
                     all_cards += self._predict_cards(mband, dx=mx1, dy=my1)
-
-            # 三条带之间可能有少量重叠 (对手出牌带下沿 460 vs 我方出牌带上沿 430),
-            # 同一张牌被两路各检一次会变成两张, 统一再做一次类无关 NMS 去重。
-            all_cards = self._nms_across_classes(all_cards)
 
             if self.full_frame_conf > 0:
                 others = [c for c in self._predict_cards(frame, conf=self.full_frame_conf)
@@ -268,10 +426,12 @@ class YOLODetector:
                           and not in_box(c, my_box_px)]
                 all_cards += others
 
-        # 无论 YOLO 有无检出, confidence 都由下面的 YOLO 结果重算, 绝不保留
-        # detect_aux_only() 留下的占位值 (该方法不定最终 confidence, 见其文档)。
-        det.confidence = 0.0
-        if not all_cards:
+            # Edge extensions may overlap the full-frame pass as well as other bands.
+            all_cards = self._nms_across_classes(all_cards)
+
+        if not all_cards and self.played_joker is None:
+            # 大厅没有牌，仍需统计本帧的按钮匹配分数。
+            det.confidence = OpenCVDetector.compute_confidence(det)
             return det
 
         # 按与各 ROI 的最大重叠面积归类 (M18), 不用中心点 elif 链。
@@ -309,6 +469,10 @@ class YOLODetector:
                 continue  # 不属于任何 ROI: 丢弃, 不猜归属
             getattr(det, best_name).append(card)
 
+        self._check_opponent_ranks(frame, det.left_played, left_box)
+        self._check_opponent_ranks(frame, det.right_played, right_box)
+        self._recover_small_joker(frame, det.my_hand)
+        self._check_hand_digits(frame, det.my_hand)
         for bucket in (det.my_hand, det.left_played, det.right_played, det.my_played, det.left_mingpai, det.landlord_cards):
             bucket.sort(key=lambda c: c.cx)
 

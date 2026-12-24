@@ -1,0 +1,19 @@
+{
+  "role": "landlord",
+  "base_sha256": "132e26479fcb69f457ddbf1ad32a7bdc3aa73cde80a28cc91f29a62c6075955a",
+  "data_sha256": "a7f5ddc911881464a8c274ad548f550238ae6760eb4f17f6285fd357e541b110",
+  "candidate_sha256": "ed45ce210ee7910ec515acd78a6d8e7e665f59e501ef9d3d0b0049381efd653c",
+  "device": "cpu",
+  "lr": 1e-05,
+  "batch_size": 128,
+  "epochs": [
+    {
+      "samples": 1361,
+      "steps": 11,
+      "mse": 0.4547679369980408,
+      "first_seed": 2100000,
+      "last_seed": 2100119
+    }
+  ],
+  "torch": "2.16.0+cpu"
+}

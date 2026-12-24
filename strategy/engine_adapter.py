@@ -17,10 +17,13 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.request
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
 
 from game.card_rules import CardRules
 from utils.logging_setup import get_logger, log_error, log_warning
@@ -95,6 +98,17 @@ class DouZeroAdapter(BaseEngineAdapter):
     ) -> None:
         self.model_paths = model_paths
         self.device_str = self._resolve_device(device)
+        # Windows/CPU 上 PyTorch 默认会按机器逻辑核数开线程。斗地主每次
+        # 只对几十个候选动作做一次小批量前向，线程管理开销反而会造成
+        # 0.5 秒超时和偶发数秒卡顿。固定为单线程可使单步延迟稳定，仍可
+        # 通过环境变量覆盖，便于在不同硬件上复测。
+        if HAS_TORCH and self.device_str.startswith("cpu"):
+            try:
+                n_threads = max(1, int(os.environ.get("HLDDZ_TORCH_THREADS", "1")))
+            except ValueError:
+                n_threads = 1
+            self.cpu_threads = n_threads
+            self.prepare_inference_thread()
         # architectures: 显式结构指定, 如 {"landlord": "resnet"}。配置入口见
         # engine.douzero.architectures (config/strategy.yaml 未填时为空, 此时
         # 完全由 checkpoint 键名推断, 推断不出就拒载, 绝不猜文件名)。
@@ -104,6 +118,11 @@ class DouZeroAdapter(BaseEngineAdapter):
         self.load_errors: Dict[str, str] = {}
         self.load_reports: Dict[str, str] = {}  # role -> 解包布局/结构判定等成功信息
         self._load_all()
+
+    def prepare_inference_thread(self) -> None:
+        # Windows OpenMP 工作线程需要在执行推理的线程内初始化。
+        if HAS_TORCH and self.device_str.startswith("cpu"):
+            torch.set_num_threads(self.cpu_threads)
 
     @staticmethod
     def _resolve_device(device: str) -> str:
@@ -331,31 +350,37 @@ class DouZeroAdapter(BaseEngineAdapter):
         infoset: Dict[str, object],
         legal_actions: Sequence[Sequence[int]],
     ) -> Tuple[List[int], float]:
+        ranked = self.rank_actions(infoset, legal_actions)
+        return ranked[0] if ranked else ([], 0.0)
+
+    def rank_actions(self, infoset, legal_actions):
+        """One inference for all candidates. Scores are model values, not probabilities."""
         position = str(infoset["player_position"])
         if position not in self.models:
             raise RuntimeError(f"DouZero 角色 '{position}' 未就绪: {self.load_errors.get(position, 'unknown')}")
         if not legal_actions:
-            return [], 0.0
+            return []
         if len(legal_actions) == 1:
-            return list(legal_actions[0]), 0.0
+            return [(list(legal_actions[0]), 0.0)]
 
+        model = self.models[position]
         if self.model_archs.get(position) == "resnet_hlddz":
             z_batch, x_batch = encode_douzero_resnet_obs(infoset, legal_actions)
         else:
-            z_batch, x_batch = encode_douzero_obs(infoset, legal_actions)
+            # 只对本项目的 CPU LSTM 使用共享牌史。外部整模型保留原批次格式。
+            share = self.device_str.startswith("cpu") and type(model) in (LandlordLstmModel, FarmerLstmModel)
+            z_batch, x_batch = encode_douzero_obs(infoset, legal_actions, shared_history=share)
         z_t = torch.from_numpy(z_batch).to(self.device_str)
         x_t = torch.from_numpy(x_batch).to(self.device_str)
 
-        model = self.models[position]
-        with torch.no_grad():
+        with torch.inference_mode():
             out = model(z_t, x_t, return_value=True)
             values = out["values"].squeeze(-1).detach().cpu().numpy()
 
-        best_idx = int(values.argmax())
-        chosen = list(legal_actions[best_idx])
-        if not CardRules.is_legal_move(chosen, legal_actions):
-            raise RuntimeError(f"DouZero 输出非法动作: {chosen}")
-        return chosen, float(values[best_idx])
+        if len(values) != len(legal_actions) or not bool(np.isfinite(values).all()):
+            raise RuntimeError("DouZero 动作估值无效")
+        return sorted(((list(m), float(v)) for m, v in zip(legal_actions, values)),
+                      key=lambda pair: -pair[1])
 
 
 class PerfectDouAdapter(BaseEngineAdapter):

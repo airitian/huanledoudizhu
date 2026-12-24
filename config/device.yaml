@@ -20,10 +20,10 @@ capture:
   max_frame_ms: 300.0
   target_frame_ms: 50.0
   benchmark_samples: 10
-  # scrcpy 流式参数 (需安装 scrcpy 或 scrcpy-client / adbutils)
+  # scrcpy 流式参数 (需安装 scrcpy-server、PyAV 和 adbutils)
   scrcpy:
-    max_width: 1200       # 缩放宽度以压低解码耗时 (<50ms)，坐标始终归一化不受影响
-    bitrate: 4000000
+    max_width: 2400       # 与 YOLO 手牌裁剪坐标保持一致
+    bitrate: 10000000
     max_fps: 20
   # minicap 端口配置 (备选流式方案)
   minicap:

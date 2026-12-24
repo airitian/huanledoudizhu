@@ -1,0 +1,19 @@
+{
+  "role": "landlord_down",
+  "base_sha256": "964720faf583f4905662c94aaf73b1a97352b76ae3686fcc949beabbacdd95d1",
+  "data_sha256": "a7f5ddc911881464a8c274ad548f550238ae6760eb4f17f6285fd357e541b110",
+  "candidate_sha256": "d0d946dff8988968ec024fca36cc8fc46dd965dd64c7b1a9649d0eb611104e15",
+  "device": "cpu",
+  "lr": 1e-05,
+  "batch_size": 128,
+  "epochs": [
+    {
+      "samples": 1306,
+      "steps": 11,
+      "mse": 0.6748456977433304,
+      "first_seed": 2100000,
+      "last_seed": 2100119
+    }
+  ],
+  "torch": "2.16.0+cpu"
+}

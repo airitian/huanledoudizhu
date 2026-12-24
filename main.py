@@ -42,7 +42,7 @@ from device.screen_capture import ScreenCapture, compute_frame_similarity
 from game.state import GameState
 from game.state_machine import GamePhase, StateMachine
 from review import trigger_async_review
-from strategy.bid_double import BidDoubleEvaluator
+from strategy.bid_double import BidDoubleEvaluator, BidRound
 from strategy.router import StrategyRouter
 from utils.config_loader import AppConfig, ConfigError, MissingCalibrationError, load_config
 from utils.ledger import GameLedger, TurnRecord
@@ -210,7 +210,7 @@ class DouZeroMobileBot:
         self._round_initialized = False
         self._round_init_attempts = 0
         self._round_init_failed = False
-        self._bid_called_by_me = False
+        self.bid_round = BidRound()
         self._turn_index = 0
         self._games_in_burst = 0
         self._consecutive_errors = 0
@@ -229,7 +229,7 @@ class DouZeroMobileBot:
         self._round_initialized = False
         self._round_init_attempts = 0
         self._round_init_failed = False
-        self._bid_called_by_me = False
+        self.bid_round = BidRound()
         self._turn_index = 0
 
     def _sleep_interruptible(self, seconds: float) -> None:
@@ -485,18 +485,14 @@ class DouZeroMobileBot:
                 rec0 = self.ledger.start_game()
                 set_log_context(game_id=rec0.game_id)
             if det.my_hand:
-                someone_called = ("rob" in det.buttons or "no_rob" in det.buttons)
-                bid = self.bid_eval.decide_bid(
-                    [c.rank for c in det.my_hand],
-                    someone_called=someone_called,
-                    i_already_called=self._bid_called_by_me,
-                )
+                hand = [c.rank for c in det.my_hand]
+                bid = self.bid_round.propose(self.bid_eval, hand, det.buttons)
+                if bid is None or not self.executor.click_button(det, bid.action):
+                    return
                 logger.info("EV叫牌决策: %s (%s)", bid.action, bid.reason)
-                if bid.action in ("call", "rob"):
-                    self._bid_called_by_me = True
+                self.bid_round.commit(hand, bid.action)
                 if self.ledger.current_game:
                     self.ledger.current_game.bid_action = bid.action
-                self.executor.click_button(det, bid.action)
                 self._sleep_interruptible(0.5)
             return
 
@@ -684,6 +680,7 @@ class DouZeroMobileBot:
         if not fast_mode and not self.dry_run:
             self._sleep_interruptible(random.uniform(self.think_delay_ms[0], self.think_delay_ms[1]) / 1000.0)
 
+        self.state.joker_counts = det.joker_counts
         decision, deadline = self._decide_play(countdown_s)
         logger.info(
             "出牌决策 [%s | synced=%s | %.1fms]: %s (%s)",

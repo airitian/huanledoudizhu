@@ -1,6 +1,14 @@
-# 模型权重放置说明
+# 当前模型准备
 
-本项目一期主力基线采用已核实的 **DouZero / DouZero_Resnet** (Apache-2.0)，不随 Git 仓库分发大体积权重文件。请按以下来源下载并放置到对应路径：
+使用 Python 3.11，在项目根目录执行 `python -m scripts.prepare_assets` 下载三套 WP 权重到 `models/douzero_official/douzero_WP/`。文件名为 `landlord.ckpt`、`landlord_down.ckpt`、`landlord_up.ckpt`。使用 `--check` 可离线检查。已有不同权重时脚本会停止，保留原文件。
+
+模型结构来自 [kwai/DouZero](https://github.com/kwai/DouZero)。本次实验用到的三份文件与 [DouZero_API 固定版本](https://github.com/pineoncellar/DouZero_API/tree/ca8c841552e08d602ad326d2c7450b683bf41226/baselines/douzero_WP) 逐字节相同。下载地址与 SHA-256 摘要见 [prepare_assets.py](../scripts/prepare_assets.py)。无法直连时可从已验证的机器复制这三个文件到单独目录，再运行 `python -m scripts.prepare_assets --wp-dir 路径`。
+
+加 `--vision` 会从仓库的 `runs/detect/runs/detect/cards15/weights/best.pt` 校验并复制 `models/yolo_cards_15.pt`。加 `--phone` 同时准备视觉模型并从 [scrcpy 官方发布页](https://github.com/Genymobile/scrcpy/releases/tag/v5.1) 获取视频服务端。执行 `python -m scripts.prepare_assets --phone --check` 可验证全部五个文件。额外资源各自沿用来源许可。手机环境详见[训练交接指南](../AI_HANDOFF.md)。
+
+## 历史实验的可选权重
+
+以下目录与推荐属于旧版基线。当前无需为叫牌和加倍下载未标定权重。不要将旧权重覆盖到 WP 目录。
 
 ## 1. DouZero 出牌权重 (一期主力)
 - 来源 A: [kwai/DouZero](https://github.com/kwai/DouZero) 官方 `baselines/douzero_ADP/` 或 `baselines/douzero_WP/` (推荐 `douzero_ADP`)

@@ -1,0 +1,8 @@
+net 分数未标定 (net_calibrated=false): 叫牌/加倍一律使用经典 EV, net 原始分只记录不参与决策; 标定前不得把 net 分与经典阈值比较
+状态不同步, 本局降级纯规则: 模拟漏看对手一手
+[主标定图叫牌回归] action=call, score=1.373, reason=无人叫过且得分 1.373 > 0.1
+[引擎就绪] douzero: {'landlord': True, 'landlord_up': True, 'landlord_down': True} (未就绪的角色走纯规则兜底)
+[离线 500 局面验收] 合法率=100.00% (非法=0), 平均耗时=5.04ms, 最大耗时=24.95ms, 引擎=douzero, 决策来源分布={'douzero': 500}
+[起手延迟] seed=1000 P95=9.93ms P99=14.19ms ≥500ms=0
+[降级验收] state_synced=False, source=rule_fallback, note=state_synced=False (模拟漏看对手一手)
+模型、延迟、合法性和降级验收通过

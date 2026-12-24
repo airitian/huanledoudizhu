@@ -1,0 +1,253 @@
+{
+  "wp_batches": [
+    {
+      "wins": 181,
+      "n": 300,
+      "pct": 60.33,
+      "wilson95_pct": [
+        54.7,
+        65.7
+      ]
+    },
+    {
+      "wins": 368,
+      "n": 600,
+      "pct": 61.33,
+      "wilson95_pct": [
+        57.38,
+        65.15
+      ]
+    },
+    {
+      "wins": 368,
+      "n": 600,
+      "pct": 61.33,
+      "wilson95_pct": [
+        57.38,
+        65.15
+      ]
+    },
+    {
+      "wins": 550,
+      "n": 1000,
+      "pct": 55.0,
+      "wilson95_pct": [
+        51.9,
+        58.06
+      ]
+    }
+  ],
+  "wp_pool": {
+    "wins": 1467,
+    "n": 2500,
+    "pct": 58.68,
+    "wilson95_pct": [
+      56.74,
+      60.6
+    ]
+  },
+  "legacy_to_wp": {
+    "n": 600,
+    "before": 259,
+    "after": 368,
+    "gain": 154,
+    "loss": 45,
+    "delta_pp": 18.167,
+    "paired_exact_p": 3.725013695631135e-15
+  },
+  "screening": {
+    "down": {
+      "n": 1000,
+      "before": 550,
+      "after": 576,
+      "gain": 37,
+      "loss": 11,
+      "delta_pp": 2.6,
+      "paired_exact_p": 0.00022224496262168714
+    },
+    "up": {
+      "n": 1000,
+      "before": 550,
+      "after": 582,
+      "gain": 100,
+      "loss": 68,
+      "delta_pp": 3.2,
+      "paired_exact_p": 0.01651341548603896
+    },
+    "both": {
+      "n": 1000,
+      "before": 550,
+      "after": 601,
+      "gain": 117,
+      "loss": 66,
+      "delta_pp": 5.1,
+      "paired_exact_p": 0.00020079695094794666
+    },
+    "up_press": {
+      "n": 1000,
+      "before": 550,
+      "after": 557,
+      "gain": 9,
+      "loss": 2,
+      "delta_pp": 0.7,
+      "paired_exact_p": 0.0654296875
+    },
+    "up_feed": {
+      "n": 1000,
+      "before": 550,
+      "after": 549,
+      "gain": 2,
+      "loss": 3,
+      "delta_pp": -0.1,
+      "paired_exact_p": 1.0
+    },
+    "down_close": {
+      "n": 1000,
+      "before": 550,
+      "after": 552,
+      "gain": 2,
+      "loss": 0,
+      "delta_pp": 0.2,
+      "paired_exact_p": 0.5
+    }
+  },
+  "down": {
+    "n": 1200,
+    "before": 717,
+    "after": 726,
+    "gain": 29,
+    "loss": 20,
+    "delta_pp": 0.75,
+    "paired_exact_p": 0.2528697301676033,
+    "changed": 188
+  },
+  "up": {
+    "n": 1200,
+    "before": 706,
+    "after": 704,
+    "gain": 101,
+    "loss": 103,
+    "delta_pp": -0.167,
+    "paired_exact_p": 0.9442053244754735,
+    "changed": 908
+  },
+  "replay": {
+    "checks": 1571,
+    "losses": 232,
+    "recoverable": 65,
+    "farmer_bombs": {
+      "down_rocket": 36,
+      "up_quad": 24,
+      "down_quad": 32,
+      "up_rocket": 19
+    },
+    "down_change_size": {
+      "n": 42,
+      "base_wins": 20,
+      "gain": 1,
+      "loss": 0
+    },
+    "down_cover": {
+      "n": 91,
+      "base_wins": 52,
+      "gain": 7,
+      "loss": 7
+    },
+    "down_feed": {
+      "n": 5,
+      "base_wins": 4,
+      "gain": 0,
+      "loss": 1
+    },
+    "down_pass": {
+      "n": 208,
+      "base_wins": 140,
+      "gain": 10,
+      "loss": 45
+    },
+    "down_quad": {
+      "n": 30,
+      "base_wins": 24,
+      "gain": 1,
+      "loss": 4
+    },
+    "down_rocket": {
+      "n": 36,
+      "base_wins": 32,
+      "gain": 1,
+      "loss": 7
+    },
+    "down_take_partner": {
+      "n": 185,
+      "base_wins": 135,
+      "gain": 18,
+      "loss": 19
+    },
+    "down_try_bomb": {
+      "n": 30,
+      "base_wins": 22,
+      "gain": 0,
+      "loss": 10
+    },
+    "down_yield_partner": {
+      "n": 8,
+      "base_wins": 8,
+      "gain": 0,
+      "loss": 1
+    },
+    "up_change_size": {
+      "n": 48,
+      "base_wins": 24,
+      "gain": 0,
+      "loss": 1
+    },
+    "up_cover": {
+      "n": 40,
+      "base_wins": 19,
+      "gain": 5,
+      "loss": 2
+    },
+    "up_feed": {
+      "n": 19,
+      "base_wins": 17,
+      "gain": 0,
+      "loss": 3
+    },
+    "up_pass": {
+      "n": 154,
+      "base_wins": 103,
+      "gain": 4,
+      "loss": 57
+    },
+    "up_quad": {
+      "n": 23,
+      "base_wins": 17,
+      "gain": 0,
+      "loss": 10
+    },
+    "up_rocket": {
+      "n": 19,
+      "base_wins": 12,
+      "gain": 0,
+      "loss": 6
+    },
+    "up_take_partner": {
+      "n": 544,
+      "base_wins": 347,
+      "gain": 40,
+      "loss": 56
+    },
+    "up_try_bomb": {
+      "n": 43,
+      "base_wins": 28,
+      "gain": 5,
+      "loss": 11
+    },
+    "up_yield_partner": {
+      "n": 46,
+      "base_wins": 22,
+      "gain": 3,
+      "loss": 13
+    }
+  }
+}

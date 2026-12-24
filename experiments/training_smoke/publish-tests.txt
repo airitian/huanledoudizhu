@@ -1,0 +1,17 @@
+...ss..........s.......s.............................s....s...sssss...ss [ 93%]
+ss...                                                                    [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_classic_strategy.py:33: local screenshots unavailable
+SKIPPED [1] tests\test_classic_strategy.py:50: local screenshots unavailable
+SKIPPED [1] tests\test_decision_replay.py:101: local replay frames unavailable
+SKIPPED [1] tests\test_fourth_round.py:14: local fourth match screenshots unavailable
+SKIPPED [1] tests\test_pressure.py:61: local screenshots unavailable
+SKIPPED [1] tests\test_redmi_replay.py:11: local game capture unavailable
+SKIPPED [1] tests\test_second_round.py:12: Local second game frames unavailable
+SKIPPED [1] tests\test_selection_overlay_replay.py:14: local screenshots unavailable
+SKIPPED [1] tests\test_selection_overlay_replay.py:53: local screenshots unavailable
+SKIPPED [1] tests\test_selection_overlay_replay.py:88: local replay screenshots unavailable
+SKIPPED [1] tests\test_selection_overlay_replay.py:107: local replay screenshots unavailable
+SKIPPED [1] tests\test_third_round.py:13: local third match screenshots unavailable
+SKIPPED [3] tests\test_turn_tracker.py:24: Local capture unavailable
+62 passed, 15 skipped in 23.94s
