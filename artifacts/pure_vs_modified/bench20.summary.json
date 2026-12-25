@@ -1,0 +1,92 @@
+{
+  "seed": 6000000,
+  "deals": 20,
+  "arms": [
+    "pure",
+    "modified_seat0",
+    "modified_all"
+  ],
+  "seconds": 9.2,
+  "by_role": {
+    "landlord": {
+      "modified_seat0": {
+        "n": 20,
+        "pure_wins": 7,
+        "arm_wins": 7,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "modified_all": {
+        "n": 20,
+        "pure_wins": 7,
+        "arm_wins": 7,
+        "gain": 1,
+        "loss": 1,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_down": {
+      "modified_seat0": {
+        "n": 20,
+        "pure_wins": 11,
+        "arm_wins": 12,
+        "gain": 1,
+        "loss": 0,
+        "delta_pp": 5.0,
+        "approximate_ci95_pp": null
+      },
+      "modified_all": {
+        "n": 20,
+        "pure_wins": 11,
+        "arm_wins": 10,
+        "gain": 1,
+        "loss": 2,
+        "delta_pp": -5.0,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_up": {
+      "modified_seat0": {
+        "n": 20,
+        "pure_wins": 10,
+        "arm_wins": 8,
+        "gain": 1,
+        "loss": 3,
+        "delta_pp": -10.0,
+        "approximate_ci95_pp": null
+      },
+      "modified_all": {
+        "n": 20,
+        "pure_wins": 10,
+        "arm_wins": 9,
+        "gain": 1,
+        "loss": 2,
+        "delta_pp": -5.0,
+        "approximate_ci95_pp": null
+      }
+    }
+  },
+  "pooled": {
+    "modified_seat0": {
+      "n": 60,
+      "pure_wins": 28,
+      "arm_wins": 27,
+      "gain": 2,
+      "loss": 3,
+      "delta_pp": -1.667,
+      "approximate_ci95_pp": null
+    },
+    "modified_all": {
+      "n": 60,
+      "pure_wins": 28,
+      "arm_wins": 26,
+      "gain": 3,
+      "loss": 5,
+      "delta_pp": -3.333,
+      "approximate_ci95_pp": null
+    }
+  }
+}

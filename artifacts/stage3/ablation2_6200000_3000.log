@@ -1,0 +1,470 @@
+250 / 3000 elapsed 47.0
+500 / 3000 elapsed 95.5
+750 / 3000 elapsed 143.2
+1000 / 3000 elapsed 187.6
+1250 / 3000 elapsed 233.6
+1500 / 3000 elapsed 279.5
+1750 / 3000 elapsed 323.7
+2000 / 3000 elapsed 369.3
+2250 / 3000 elapsed 417.2
+2500 / 3000 elapsed 461.3
+2750 / 3000 elapsed 508.8
+3000 / 3000 elapsed 552.5
+{
+  "seed": 6200000,
+  "deals": 3000,
+  "arms": [
+    "B_pure",
+    "B_plus_rules_no_teammate",
+    "R_no_pressure_cover",
+    "R_no_bomb_exit_two",
+    "R_partner_last_only",
+    "F_candidate",
+    "F_candidate_endgame"
+  ],
+  "seconds": 552.6,
+  "by_role": {
+    "landlord": {
+      "B_plus_rules_no_teammate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1228,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4093,
+        "gain": 2,
+        "loss": 0,
+        "delta_pp": 0.067,
+        "approximate_ci95_pp": null
+      },
+      "R_no_pressure_cover_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1228,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4093,
+        "gain": 2,
+        "loss": 0,
+        "delta_pp": 0.067,
+        "approximate_ci95_pp": null
+      },
+      "R_no_bomb_exit_two_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1226,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4087,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_partner_last_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1226,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4087,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1228,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4093,
+        "gain": 2,
+        "loss": 0,
+        "delta_pp": 0.067,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_endgame_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1230,
+        "base_rate": 0.4087,
+        "arm_rate": 0.41,
+        "gain": 4,
+        "loss": 0,
+        "delta_pp": 0.133,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_down": {
+      "B_plus_rules_no_teammate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_no_pressure_cover_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_no_bomb_exit_two_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_partner_last_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_endgame_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1728,
+        "base_rate": 0.578,
+        "arm_rate": 0.576,
+        "gain": 7,
+        "loss": 13,
+        "delta_pp": -0.2,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_up": {
+      "B_plus_rules_no_teammate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1727,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5757,
+        "gain": 5,
+        "loss": 19,
+        "delta_pp": -0.467,
+        "approximate_ci95_pp": null
+      },
+      "R_no_pressure_cover_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1724,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5747,
+        "gain": 1,
+        "loss": 18,
+        "delta_pp": -0.567,
+        "approximate_ci95_pp": null
+      },
+      "R_no_bomb_exit_two_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1744,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5813,
+        "gain": 4,
+        "loss": 1,
+        "delta_pp": 0.1,
+        "approximate_ci95_pp": null
+      },
+      "R_partner_last_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1741,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5803,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1727,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5757,
+        "gain": 5,
+        "loss": 19,
+        "delta_pp": -0.467,
+        "approximate_ci95_pp": null
+      },
+      "F_candidate_endgame_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1722,
+        "base_rate": 0.5803,
+        "arm_rate": 0.574,
+        "gain": 7,
+        "loss": 26,
+        "delta_pp": -0.633,
+        "approximate_ci95_pp": null
+      }
+    }
+  },
+  "pooled": {
+    "B_plus_rules_no_teammate_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4689,
+      "base_rate": 0.5223,
+      "arm_rate": 0.521,
+      "gain": 7,
+      "loss": 19,
+      "delta_pp": -0.133,
+      "approximate_ci95_pp": null
+    },
+    "R_no_pressure_cover_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4686,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5207,
+      "gain": 3,
+      "loss": 18,
+      "delta_pp": -0.167,
+      "approximate_ci95_pp": null
+    },
+    "R_no_bomb_exit_two_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4704,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5227,
+      "gain": 4,
+      "loss": 1,
+      "delta_pp": 0.033,
+      "approximate_ci95_pp": null
+    },
+    "R_partner_last_only_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4701,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5223,
+      "gain": 0,
+      "loss": 0,
+      "delta_pp": 0.0,
+      "approximate_ci95_pp": null
+    },
+    "F_candidate_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4689,
+      "base_rate": 0.5223,
+      "arm_rate": 0.521,
+      "gain": 7,
+      "loss": 19,
+      "delta_pp": -0.133,
+      "approximate_ci95_pp": null
+    },
+    "F_candidate_endgame_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4680,
+      "base_rate": 0.5223,
+      "arm_rate": 0.52,
+      "gain": 18,
+      "loss": 39,
+      "delta_pp": -0.233,
+      "approximate_ci95_pp": [
+        -0.398,
+        -0.069
+      ]
+    }
+  },
+  "latency": {
+    "B_pure": {
+      "decisions": 95976,
+      "mean_ms": 2.877,
+      "p95_ms": 4.447,
+      "p99_ms": 54.121,
+      "max_ms": 602.216,
+      "over_500ms": 3
+    },
+    "B_plus_rules_no_teammate": {
+      "decisions": 95979,
+      "mean_ms": 0.235,
+      "p95_ms": 0.308,
+      "p99_ms": 1.387,
+      "max_ms": 314.634,
+      "over_500ms": 0
+    },
+    "R_no_pressure_cover": {
+      "decisions": 95973,
+      "mean_ms": 0.208,
+      "p95_ms": 0.276,
+      "p99_ms": 0.55,
+      "max_ms": 717.292,
+      "over_500ms": 1
+    },
+    "R_no_bomb_exit_two": {
+      "decisions": 95953,
+      "mean_ms": 0.131,
+      "p95_ms": 0.133,
+      "p99_ms": 0.247,
+      "max_ms": 817.035,
+      "over_500ms": 1
+    },
+    "R_partner_last_only": {
+      "decisions": 95938,
+      "mean_ms": 0.102,
+      "p95_ms": 0.122,
+      "p99_ms": 0.22,
+      "max_ms": 60.965,
+      "over_500ms": 0
+    },
+    "F_candidate": {
+      "decisions": 95970,
+      "mean_ms": 0.21,
+      "p95_ms": 0.278,
+      "p99_ms": 0.583,
+      "max_ms": 62.277,
+      "over_500ms": 0
+    },
+    "F_candidate_endgame": {
+      "decisions": 96015,
+      "mean_ms": 2.442,
+      "p95_ms": 0.345,
+      "p99_ms": 48.529,
+      "max_ms": 1502.978,
+      "over_500ms": 112
+    }
+  },
+  "sources": {
+    "B_pure": {
+      "pure_wp": 95976
+    },
+    "B_plus_rules_no_teammate": {
+      "douzero": 64626,
+      "pass": 26962,
+      "single_move": 1321,
+      "two_turn_finish": 1268,
+      "finish": 1664,
+      "bomb_finish": 67,
+      "pressure_review": 63,
+      "cover_finish": 3,
+      "bomb_followup": 5
+    },
+    "R_no_pressure_cover": {
+      "douzero": 64704,
+      "pass": 26954,
+      "single_move": 1316,
+      "two_turn_finish": 1263,
+      "finish": 1664,
+      "bomb_finish": 67,
+      "bomb_followup": 5
+    },
+    "R_no_bomb_exit_two": {
+      "douzero": 65960,
+      "pass": 26947,
+      "single_move": 1332,
+      "finish": 1646,
+      "pressure_review": 63,
+      "cover_finish": 5
+    },
+    "R_partner_last_only": {
+      "douzero": 65803,
+      "pass": 26936,
+      "single_move": 1327,
+      "finish": 1645,
+      "partner_last_card": 227
+    },
+    "F_candidate": {
+      "douzero": 64396,
+      "pass": 26962,
+      "single_move": 1320,
+      "two_turn_finish": 1266,
+      "finish": 1663,
+      "partner_last_card": 225,
+      "bomb_finish": 67,
+      "pressure_review": 63,
+      "cover_finish": 3,
+      "bomb_followup": 5
+    },
+    "F_candidate_endgame": {
+      "douzero": 63435,
+      "pass": 26976,
+      "single_move": 1369,
+      "two_turn_finish": 1279,
+      "finish": 1633,
+      "endgame": 972,
+      "partner_last_card": 213,
+      "bomb_finish": 68,
+      "pressure_review": 62,
+      "cover_finish": 3,
+      "bomb_followup": 5
+    }
+  },
+  "bombs": {
+    "B_pure": {
+      "seat0_bombs": 544,
+      "seat0_rockets": 458,
+      "games_with_bomb_or_rocket": 984,
+      "win_rate_in_those_games": 0.7785
+    },
+    "B_plus_rules_no_teammate": {
+      "seat0_bombs": 540,
+      "seat0_rockets": 487,
+      "games_with_bomb_or_rocket": 1008,
+      "win_rate_in_those_games": 0.7738
+    },
+    "R_no_pressure_cover": {
+      "seat0_bombs": 538,
+      "seat0_rockets": 483,
+      "games_with_bomb_or_rocket": 1003,
+      "win_rate_in_those_games": 0.7747
+    },
+    "R_no_bomb_exit_two": {
+      "seat0_bombs": 544,
+      "seat0_rockets": 465,
+      "games_with_bomb_or_rocket": 989,
+      "win_rate_in_those_games": 0.7755
+    },
+    "R_partner_last_only": {
+      "seat0_bombs": 541,
+      "seat0_rockets": 459,
+      "games_with_bomb_or_rocket": 981,
+      "win_rate_in_those_games": 0.7778
+    },
+    "F_candidate": {
+      "seat0_bombs": 539,
+      "seat0_rockets": 487,
+      "games_with_bomb_or_rocket": 1007,
+      "win_rate_in_those_games": 0.7736
+    },
+    "F_candidate_endgame": {
+      "seat0_bombs": 544,
+      "seat0_rockets": 493,
+      "games_with_bomb_or_rocket": 1018,
+      "win_rate_in_those_games": 0.7721
+    }
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "seed": 6200000,
+  "deals": 3000,
+  "arms": [
+    "B_pure",
+    "R_exit_only",
+    "R_bomb_two_only",
+    "R_pressure_cover_only",
+    "G_candidate"
+  ],
+  "seconds": 424.7,
+  "by_role": {
+    "landlord": {
+      "R_exit_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1226,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4087,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_bomb_two_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1228,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4093,
+        "gain": 2,
+        "loss": 0,
+        "delta_pp": 0.067,
+        "approximate_ci95_pp": null
+      },
+      "R_pressure_cover_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1226,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4087,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1226,
+        "arm_wins": 1228,
+        "base_rate": 0.4087,
+        "arm_rate": 0.4093,
+        "gain": 2,
+        "loss": 0,
+        "delta_pp": 0.067,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_down": {
+      "R_exit_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_bomb_two_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_pressure_cover_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1734,
+        "arm_wins": 1734,
+        "base_rate": 0.578,
+        "arm_rate": 0.578,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_up": {
+      "R_exit_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1724,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5747,
+        "gain": 1,
+        "loss": 18,
+        "delta_pp": -0.567,
+        "approximate_ci95_pp": null
+      },
+      "R_bomb_two_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1741,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5803,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "R_pressure_cover_only_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1744,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5813,
+        "gain": 4,
+        "loss": 1,
+        "delta_pp": 0.1,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 3000,
+        "base_wins": 1741,
+        "arm_wins": 1744,
+        "base_rate": 0.5803,
+        "arm_rate": 0.5813,
+        "gain": 4,
+        "loss": 1,
+        "delta_pp": 0.1,
+        "approximate_ci95_pp": null
+      }
+    }
+  },
+  "pooled": {
+    "R_exit_only_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4684,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5204,
+      "gain": 1,
+      "loss": 18,
+      "delta_pp": -0.189,
+      "approximate_ci95_pp": null
+    },
+    "R_bomb_two_only_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4703,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5226,
+      "gain": 2,
+      "loss": 0,
+      "delta_pp": 0.022,
+      "approximate_ci95_pp": null
+    },
+    "R_pressure_cover_only_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4704,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5227,
+      "gain": 4,
+      "loss": 1,
+      "delta_pp": 0.033,
+      "approximate_ci95_pp": null
+    },
+    "G_candidate_vs_B_pure": {
+      "n": 9000,
+      "base_wins": 4701,
+      "arm_wins": 4706,
+      "base_rate": 0.5223,
+      "arm_rate": 0.5229,
+      "gain": 6,
+      "loss": 1,
+      "delta_pp": 0.056,
+      "approximate_ci95_pp": null
+    }
+  },
+  "latency": {
+    "B_pure": {
+      "decisions": 95976,
+      "mean_ms": 2.902,
+      "p95_ms": 4.405,
+      "p99_ms": 54.007,
+      "max_ms": 797.515,
+      "over_500ms": 3
+    },
+    "R_exit_only": {
+      "decisions": 96136,
+      "mean_ms": 0.142,
+      "p95_ms": 0.157,
+      "p99_ms": 0.514,
+      "max_ms": 60.017,
+      "over_500ms": 0
+    },
+    "R_bomb_two_only": {
+      "decisions": 95784,
+      "mean_ms": 0.177,
+      "p95_ms": 0.259,
+      "p99_ms": 0.501,
+      "max_ms": 62.194,
+      "over_500ms": 0
+    },
+    "R_pressure_cover_only": {
+      "decisions": 95953,
+      "mean_ms": 0.127,
+      "p95_ms": 0.132,
+      "p99_ms": 0.258,
+      "max_ms": 61.843,
+      "over_500ms": 0
+    },
+    "G_candidate": {
+      "decisions": 95787,
+      "mean_ms": 0.207,
+      "p95_ms": 0.264,
+      "p99_ms": 0.537,
+      "max_ms": 571.362,
+      "over_500ms": 1
+    }
+  },
+  "sources": {
+    "B_pure": {
+      "pure_wp": 95976
+    },
+    "R_exit_only": {
+      "douzero": 66198,
+      "pass": 26968,
+      "single_move": 1325,
+      "finish": 1645
+    },
+    "R_bomb_two_only": {
+      "douzero": 64541,
+      "pass": 26922,
+      "single_move": 1318,
+      "two_turn_finish": 1265,
+      "finish": 1666,
+      "bomb_finish": 67,
+      "bomb_followup": 5
+    },
+    "R_pressure_cover_only": {
+      "douzero": 65960,
+      "pass": 26947,
+      "single_move": 1332,
+      "finish": 1646,
+      "pressure_review": 63,
+      "cover_finish": 5
+    },
+    "G_candidate": {
+      "douzero": 64235,
+      "pass": 26934,
+      "single_move": 1322,
+      "two_turn_finish": 1268,
+      "finish": 1665,
+      "partner_last_card": 225,
+      "bomb_finish": 67,
+      "pressure_review": 63,
+      "cover_finish": 3,
+      "bomb_followup": 5
+    }
+  },
+  "bombs": {
+    "B_pure": {
+      "seat0_bombs": 544,
+      "seat0_rockets": 458,
+      "games_with_bomb_or_rocket": 984,
+      "win_rate_in_those_games": 0.7785
+    },
+    "R_exit_only": {
+      "seat0_bombs": 543,
+      "seat0_rockets": 465,
+      "games_with_bomb_or_rocket": 989,
+      "win_rate_in_those_games": 0.7715
+    },
+    "R_bomb_two_only": {
+      "seat0_bombs": 537,
+      "seat0_rockets": 477,
+      "games_with_bomb_or_rocket": 996,
+      "win_rate_in_those_games": 0.7811
+    },
+    "R_pressure_cover_only": {
+      "seat0_bombs": 544,
+      "seat0_rockets": 465,
+      "games_with_bomb_or_rocket": 989,
+      "win_rate_in_those_games": 0.7755
+    },
+    "G_candidate": {
+      "seat0_bombs": 538,
+      "seat0_rockets": 483,
+      "games_with_bomb_or_rocket": 1002,
+      "win_rate_in_those_games": 0.7784
+    }
+  }
+}

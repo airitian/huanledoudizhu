@@ -1,0 +1,24 @@
+{
+  "positions": 1500,
+  "seed_start": 6100000,
+  "games": 46,
+  "seconds": 7.5,
+  "stats": {
+    "positions": 1500,
+    "legacy_last_move_differs": 742
+  },
+  "legacy_argmax_diff": 118,
+  "max_score_diff": 1.0728836059570312e-06,
+  "role_stage": {
+    "landlord/early": 183,
+    "landlord/late": 131,
+    "landlord/mid": 202,
+    "landlord_down/early": 137,
+    "landlord_down/late": 156,
+    "landlord_down/mid": 206,
+    "landlord_up/early": 137,
+    "landlord_up/late": 145,
+    "landlord_up/mid": 203
+  },
+  "legal_mismatch_examples": []
+}
