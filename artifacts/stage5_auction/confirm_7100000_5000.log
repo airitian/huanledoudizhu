@@ -1,0 +1,412 @@
+250 / 5000 11.3
+500 / 5000 22.3
+750 / 5000 33.1
+1000 / 5000 44.4
+1250 / 5000 56.3
+1500 / 5000 66.4
+1750 / 5000 77.1
+2000 / 5000 87.7
+2250 / 5000 98.2
+2500 / 5000 109.0
+2750 / 5000 119.5
+3000 / 5000 131.4
+3250 / 5000 142.7
+3500 / 5000 153.4
+3750 / 5000 164.1
+4000 / 5000 175.5
+4250 / 5000 186.3
+4500 / 5000 196.7
+4750 / 5000 208.2
+5000 / 5000 219.2
+{
+  "seed": 7100000,
+  "deals": 5000,
+  "arms": {
+    "current": [
+      0.1,
+      0.4,
+      0.5
+    ],
+    "agg2": [
+      0.0,
+      0.3,
+      0.4
+    ],
+    "aggressive": [
+      0.1,
+      0.3,
+      0.4
+    ],
+    "first0": [
+      0.0,
+      0.4,
+      0.5
+    ]
+  },
+  "seconds": 219.2,
+  "by_profile": {
+    "standard": {
+      "current": {
+        "win_rate": 0.4232,
+        "landlord_rate": 0.389,
+        "redraw_mean": 0.1748,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1945,
+            "seat0_rate": 0.6931
+          },
+          "1": {
+            "n": 1485,
+            "seat0_rate": 0.2673
+          },
+          "2": {
+            "n": 1570,
+            "seat0_rate": 0.2363
+          }
+        },
+        "vs_base": null
+      },
+      "agg2": {
+        "win_rate": 0.4276,
+        "landlord_rate": 0.4652,
+        "redraw_mean": 0.1112,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2326,
+            "seat0_rate": 0.6436
+          },
+          "1": {
+            "n": 1289,
+            "seat0_rate": 0.2568
+          },
+          "2": {
+            "n": 1385,
+            "seat0_rate": 0.2238
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2116,
+          "arm_wins": 2138,
+          "base_rate": 0.4232,
+          "arm_rate": 0.4276,
+          "gain": 136,
+          "loss": 114,
+          "delta_pp": 0.44,
+          "approximate_ci95_pp": [
+            -0.18,
+            1.06
+          ]
+        }
+      },
+      "aggressive": {
+        "win_rate": 0.4222,
+        "landlord_rate": 0.415,
+        "redraw_mean": 0.1748,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2075,
+            "seat0_rate": 0.6786
+          },
+          "1": {
+            "n": 1424,
+            "seat0_rate": 0.2591
+          },
+          "2": {
+            "n": 1501,
+            "seat0_rate": 0.2225
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2116,
+          "arm_wins": 2111,
+          "base_rate": 0.4232,
+          "arm_rate": 0.4222,
+          "gain": 25,
+          "loss": 30,
+          "delta_pp": -0.1,
+          "approximate_ci95_pp": [
+            -0.391,
+            0.191
+          ]
+        }
+      },
+      "first0": {
+        "win_rate": 0.4286,
+        "landlord_rate": 0.4406,
+        "redraw_mean": 0.1112,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2203,
+            "seat0_rate": 0.6541
+          },
+          "1": {
+            "n": 1346,
+            "seat0_rate": 0.266
+          },
+          "2": {
+            "n": 1451,
+            "seat0_rate": 0.2371
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2116,
+          "arm_wins": 2143,
+          "base_rate": 0.4232,
+          "arm_rate": 0.4286,
+          "gain": 112,
+          "loss": 85,
+          "delta_pp": 0.54,
+          "approximate_ci95_pp": [
+            -0.01,
+            1.09
+          ]
+        }
+      }
+    },
+    "active": {
+      "current": {
+        "win_rate": 0.4132,
+        "landlord_rate": 0.3032,
+        "redraw_mean": 0.0878,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1516,
+            "seat0_rate": 0.7203
+          },
+          "1": {
+            "n": 1717,
+            "seat0_rate": 0.2953
+          },
+          "2": {
+            "n": 1767,
+            "seat0_rate": 0.2643
+          }
+        },
+        "vs_base": null
+      },
+      "agg2": {
+        "win_rate": 0.4196,
+        "landlord_rate": 0.3786,
+        "redraw_mean": 0.0562,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1893,
+            "seat0_rate": 0.6751
+          },
+          "1": {
+            "n": 1502,
+            "seat0_rate": 0.2763
+          },
+          "2": {
+            "n": 1605,
+            "seat0_rate": 0.2523
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2066,
+          "arm_wins": 2098,
+          "base_rate": 0.4132,
+          "arm_rate": 0.4196,
+          "gain": 113,
+          "loss": 81,
+          "delta_pp": 0.64,
+          "approximate_ci95_pp": [
+            0.094,
+            1.186
+          ]
+        }
+      },
+      "aggressive": {
+        "win_rate": 0.413,
+        "landlord_rate": 0.3382,
+        "redraw_mean": 0.0878,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1691,
+            "seat0_rate": 0.699
+          },
+          "1": {
+            "n": 1639,
+            "seat0_rate": 0.2855
+          },
+          "2": {
+            "n": 1670,
+            "seat0_rate": 0.2485
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2066,
+          "arm_wins": 2065,
+          "base_rate": 0.4132,
+          "arm_rate": 0.413,
+          "gain": 35,
+          "loss": 36,
+          "delta_pp": -0.02,
+          "approximate_ci95_pp": [
+            -0.35,
+            0.31
+          ]
+        }
+      },
+      "first0": {
+        "win_rate": 0.4198,
+        "landlord_rate": 0.3446,
+        "redraw_mean": 0.0562,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1723,
+            "seat0_rate": 0.6907
+          },
+          "1": {
+            "n": 1577,
+            "seat0_rate": 0.2879
+          },
+          "2": {
+            "n": 1700,
+            "seat0_rate": 0.2676
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2066,
+          "arm_wins": 2099,
+          "base_rate": 0.4132,
+          "arm_rate": 0.4198,
+          "gain": 79,
+          "loss": 46,
+          "delta_pp": 0.66,
+          "approximate_ci95_pp": [
+            0.222,
+            1.098
+          ]
+        }
+      }
+    },
+    "tight": {
+      "current": {
+        "win_rate": 0.4408,
+        "landlord_rate": 0.483,
+        "redraw_mean": 0.2982,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2415,
+            "seat0_rate": 0.6687
+          },
+          "1": {
+            "n": 1244,
+            "seat0_rate": 0.2452
+          },
+          "2": {
+            "n": 1341,
+            "seat0_rate": 0.2118
+          }
+        },
+        "vs_base": null
+      },
+      "agg2": {
+        "win_rate": 0.4428,
+        "landlord_rate": 0.5646,
+        "redraw_mean": 0.187,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2823,
+            "seat0_rate": 0.6181
+          },
+          "1": {
+            "n": 1042,
+            "seat0_rate": 0.2351
+          },
+          "2": {
+            "n": 1135,
+            "seat0_rate": 0.1974
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2204,
+          "arm_wins": 2214,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4428,
+          "gain": 164,
+          "loss": 154,
+          "delta_pp": 0.2,
+          "approximate_ci95_pp": [
+            -0.499,
+            0.899
+          ]
+        }
+      },
+      "aggressive": {
+        "win_rate": 0.4416,
+        "landlord_rate": 0.5048,
+        "redraw_mean": 0.2982,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2524,
+            "seat0_rate": 0.6593
+          },
+          "1": {
+            "n": 1195,
+            "seat0_rate": 0.2402
+          },
+          "2": {
+            "n": 1281,
+            "seat0_rate": 0.2006
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2204,
+          "arm_wins": 2208,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4416,
+          "gain": 27,
+          "loss": 23,
+          "delta_pp": 0.08,
+          "approximate_ci95_pp": [
+            -0.197,
+            0.357
+          ]
+        }
+      },
+      "first0": {
+        "win_rate": 0.4422,
+        "landlord_rate": 0.5456,
+        "redraw_mean": 0.187,
+        "by_landlord_seat": {
+          "0": {
+            "n": 2728,
+            "seat0_rate": 0.6243
+          },
+          "1": {
+            "n": 1084,
+            "seat0_rate": 0.2399
+          },
+          "2": {
+            "n": 1188,
+            "seat0_rate": 0.2088
+          }
+        },
+        "vs_base": {
+          "n": 5000,
+          "base_wins": 2204,
+          "arm_wins": 2211,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4422,
+          "gain": 140,
+          "loss": 133,
+          "delta_pp": 0.14,
+          "approximate_ci95_pp": [
+            -0.508,
+            0.788
+          ]
+        }
+      }
+    }
+  }
+}
