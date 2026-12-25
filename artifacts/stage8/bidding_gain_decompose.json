@@ -1,0 +1,83 @@
+{
+  "rows": 20000,
+  "by_profile": {
+    "standard": {
+      "same_deal_same_landlord": {
+        "n": 18421,
+        "b_wins": 8115,
+        "d_wins": 8115,
+        "net": 0,
+        "b_rate": 0.4405,
+        "d_rate": 0.4405
+      },
+      "different_final_deal": {
+        "n": 1120,
+        "b_wins": 465,
+        "d_wins": 583,
+        "net": 118,
+        "b_rate": 0.4152,
+        "d_rate": 0.5205
+      },
+      "same_deal_identity_changed": {
+        "n": 459,
+        "b_wins": 159,
+        "d_wins": 165,
+        "net": 6,
+        "b_rate": 0.3464,
+        "d_rate": 0.3595
+      }
+    },
+    "active": {
+      "same_deal_same_landlord": {
+        "n": 18944,
+        "b_wins": 8202,
+        "d_wins": 8202,
+        "net": 0,
+        "b_rate": 0.433,
+        "d_rate": 0.433
+      },
+      "different_final_deal": {
+        "n": 630,
+        "b_wins": 250,
+        "d_wins": 370,
+        "net": 120,
+        "b_rate": 0.3968,
+        "d_rate": 0.5873
+      },
+      "same_deal_identity_changed": {
+        "n": 426,
+        "b_wins": 181,
+        "d_wins": 177,
+        "net": -4,
+        "b_rate": 0.4249,
+        "d_rate": 0.4155
+      }
+    },
+    "tight": {
+      "same_deal_same_landlord": {
+        "n": 17941,
+        "b_wins": 8130,
+        "d_wins": 8130,
+        "net": 0,
+        "b_rate": 0.4532,
+        "d_rate": 0.4532
+      },
+      "different_final_deal": {
+        "n": 1666,
+        "b_wins": 721,
+        "d_wins": 794,
+        "net": 73,
+        "b_rate": 0.4328,
+        "d_rate": 0.4766
+      },
+      "same_deal_identity_changed": {
+        "n": 393,
+        "b_wins": 116,
+        "d_wins": 108,
+        "net": -8,
+        "b_rate": 0.2952,
+        "d_rate": 0.2748
+      }
+    }
+  }
+}

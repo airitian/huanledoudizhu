@@ -1,0 +1,22 @@
+{
+  "positions": 5674,
+  "games": 180,
+  "coverage": {
+    "('landlord', 'early')": 894,
+    "('landlord', 'late')": 176,
+    "('landlord', 'mid')": 883,
+    "('landlord_down', 'early')": 888,
+    "('landlord_down', 'late')": 155,
+    "('landlord_down', 'mid')": 841,
+    "('landlord_up', 'early')": 887,
+    "('landlord_up', 'late')": 202,
+    "('landlord_up', 'mid')": 748,
+    "('special', 'bomb')": 37,
+    "('special', 'four_with_two')": 6,
+    "('special', 'pass')": 2779,
+    "('special', 'plane')": 13,
+    "('special', 'rocket')": 27
+  },
+  "mismatch_count": 0,
+  "mismatches": []
+}
