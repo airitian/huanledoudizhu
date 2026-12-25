@@ -1,0 +1,29 @@
+{
+  "D_modified_full": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -3.66,
+    "cluster_ci95_pp": [
+      -4.06,
+      -3.273
+    ]
+  },
+  "G_candidate": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -0.02,
+    "cluster_ci95_pp": [
+      -0.067,
+      0.027
+    ]
+  },
+  "G_candidate_endgame": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -0.26,
+    "cluster_ci95_pp": [
+      -0.367,
+      -0.16
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "C_modified_no_endgame": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -3.753,
+    "cluster_ci95_pp": [
+      -4.167,
+      -3.34
+    ]
+  },
+  "D_modified_full": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -3.633,
+    "cluster_ci95_pp": [
+      -4.04,
+      -3.22
+    ]
+  },
+  "E_legacy_pure": {
+    "n_rows": 15000,
+    "n_deals": 5000,
+    "delta_pp": -2.307,
+    "cluster_ci95_pp": [
+      -2.7,
+      -1.907
+    ]
+  }
+}

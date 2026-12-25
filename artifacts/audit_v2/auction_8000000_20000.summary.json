@@ -1,0 +1,726 @@
+{
+  "seed": 8000000,
+  "deals": 20000,
+  "arms": {
+    "A_old": [
+      0.2,
+      0.4,
+      0.5
+    ],
+    "B_current": [
+      0.1,
+      0.4,
+      0.5
+    ],
+    "C_agg2": [
+      0.0,
+      0.3,
+      0.4
+    ],
+    "D_first_only": [
+      0.0,
+      0.4,
+      0.5
+    ],
+    "E_rob_only": [
+      0.1,
+      0.3,
+      0.5
+    ],
+    "F_rerob_only": [
+      0.1,
+      0.4,
+      0.4
+    ]
+  },
+  "seconds": 987.6,
+  "by_profile": {
+    "standard": {
+      "A_old": {
+        "win_rate": 0.4249,
+        "landlord_rate": 0.3344,
+        "redraw_mean": 0.245,
+        "redraw_any_rate": 0.1986,
+        "farmer_rate": 0.6656,
+        "seat0_call_rate": 0.3331,
+        "seat0_rob_rate": 0.0518,
+        "seat0_rerob_rate": 0.012,
+        "bombs_per_game": 0.2291,
+        "rockets_per_game": 0.2008,
+        "by_landlord_seat": {
+          "0": {
+            "n": 6688,
+            "seat0_rate": 0.7383
+          },
+          "1": {
+            "n": 6699,
+            "seat0_rate": 0.2714
+          },
+          "2": {
+            "n": 6613,
+            "seat0_rate": 0.2634
+          }
+        },
+        "vs_base": null
+      },
+      "B_current": {
+        "win_rate": 0.437,
+        "landlord_rate": 0.394,
+        "redraw_mean": 0.1741,
+        "redraw_any_rate": 0.149,
+        "farmer_rate": 0.606,
+        "seat0_call_rate": 0.4118,
+        "seat0_rob_rate": 0.0491,
+        "seat0_rerob_rate": 0.0115,
+        "bombs_per_game": 0.2207,
+        "rockets_per_game": 0.1927,
+        "by_landlord_seat": {
+          "0": {
+            "n": 7879,
+            "seat0_rate": 0.7035
+          },
+          "1": {
+            "n": 6032,
+            "seat0_rate": 0.2648
+          },
+          "2": {
+            "n": 6089,
+            "seat0_rate": 0.2626
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8498,
+          "arm_wins": 8739,
+          "base_rate": 0.4249,
+          "arm_rate": 0.437,
+          "gain": 509,
+          "loss": 268,
+          "delta_pp": 1.205,
+          "approximate_ci95_pp": [
+            0.932,
+            1.478
+          ]
+        }
+      },
+      "C_agg2": {
+        "win_rate": 0.4423,
+        "landlord_rate": 0.474,
+        "redraw_mean": 0.1092,
+        "redraw_any_rate": 0.0986,
+        "farmer_rate": 0.526,
+        "seat0_call_rate": 0.4926,
+        "seat0_rob_rate": 0.0689,
+        "seat0_rerob_rate": 0.0179,
+        "bombs_per_game": 0.2107,
+        "rockets_per_game": 0.1843,
+        "by_landlord_seat": {
+          "0": {
+            "n": 9480,
+            "seat0_rate": 0.6549
+          },
+          "1": {
+            "n": 5185,
+            "seat0_rate": 0.2509
+          },
+          "2": {
+            "n": 5335,
+            "seat0_rate": 0.2506
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8498,
+          "arm_wins": 8846,
+          "base_rate": 0.4249,
+          "arm_rate": 0.4423,
+          "gain": 1027,
+          "loss": 679,
+          "delta_pp": 1.74,
+          "approximate_ci95_pp": [
+            1.336,
+            2.144
+          ]
+        }
+      },
+      "D_first_only": {
+        "win_rate": 0.4431,
+        "landlord_rate": 0.4513,
+        "redraw_mean": 0.1092,
+        "redraw_any_rate": 0.0986,
+        "farmer_rate": 0.5486,
+        "seat0_call_rate": 0.4926,
+        "seat0_rob_rate": 0.0461,
+        "seat0_rerob_rate": 0.0109,
+        "bombs_per_game": 0.2112,
+        "rockets_per_game": 0.184,
+        "by_landlord_seat": {
+          "0": {
+            "n": 9027,
+            "seat0_rate": 0.6643
+          },
+          "1": {
+            "n": 5368,
+            "seat0_rate": 0.2614
+          },
+          "2": {
+            "n": 5605,
+            "seat0_rate": 0.261
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8498,
+          "arm_wins": 8863,
+          "base_rate": 0.4249,
+          "arm_rate": 0.4431,
+          "gain": 927,
+          "loss": 562,
+          "delta_pp": 1.825,
+          "approximate_ci95_pp": [
+            1.448,
+            2.202
+          ]
+        }
+      },
+      "E_rob_only": {
+        "win_rate": 0.4362,
+        "landlord_rate": 0.4105,
+        "redraw_mean": 0.1741,
+        "redraw_any_rate": 0.149,
+        "farmer_rate": 0.5895,
+        "seat0_call_rate": 0.4118,
+        "seat0_rob_rate": 0.0735,
+        "seat0_rerob_rate": 0.0115,
+        "bombs_per_game": 0.22,
+        "rockets_per_game": 0.1926,
+        "by_landlord_seat": {
+          "0": {
+            "n": 8210,
+            "seat0_rate": 0.6948
+          },
+          "1": {
+            "n": 5929,
+            "seat0_rate": 0.2587
+          },
+          "2": {
+            "n": 5861,
+            "seat0_rate": 0.2535
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8498,
+          "arm_wins": 8724,
+          "base_rate": 0.4249,
+          "arm_rate": 0.4362,
+          "gain": 582,
+          "loss": 356,
+          "delta_pp": 1.13,
+          "approximate_ci95_pp": [
+            0.83,
+            1.43
+          ]
+        }
+      },
+      "F_rerob_only": {
+        "win_rate": 0.4366,
+        "landlord_rate": 0.4014,
+        "redraw_mean": 0.1741,
+        "redraw_any_rate": 0.149,
+        "farmer_rate": 0.5986,
+        "seat0_call_rate": 0.4118,
+        "seat0_rob_rate": 0.0491,
+        "seat0_rerob_rate": 0.019,
+        "bombs_per_game": 0.2208,
+        "rockets_per_game": 0.193,
+        "by_landlord_seat": {
+          "0": {
+            "n": 8029,
+            "seat0_rate": 0.6982
+          },
+          "1": {
+            "n": 5942,
+            "seat0_rate": 0.2617
+          },
+          "2": {
+            "n": 6029,
+            "seat0_rate": 0.2607
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8498,
+          "arm_wins": 8733,
+          "base_rate": 0.4249,
+          "arm_rate": 0.4366,
+          "gain": 539,
+          "loss": 304,
+          "delta_pp": 1.175,
+          "approximate_ci95_pp": [
+            0.891,
+            1.459
+          ]
+        }
+      }
+    },
+    "active": {
+      "A_old": {
+        "win_rate": 0.4228,
+        "landlord_rate": 0.2703,
+        "redraw_mean": 0.1213,
+        "redraw_any_rate": 0.1082,
+        "farmer_rate": 0.7297,
+        "seat0_call_rate": 0.2651,
+        "seat0_rob_rate": 0.0649,
+        "seat0_rerob_rate": 0.0167,
+        "bombs_per_game": 0.2136,
+        "rockets_per_game": 0.1845,
+        "by_landlord_seat": {
+          "0": {
+            "n": 5407,
+            "seat0_rate": 0.7635
+          },
+          "1": {
+            "n": 7324,
+            "seat0_rate": 0.2998
+          },
+          "2": {
+            "n": 7269,
+            "seat0_rate": 0.2933
+          }
+        },
+        "vs_base": null
+      },
+      "B_current": {
+        "win_rate": 0.4316,
+        "landlord_rate": 0.312,
+        "redraw_mean": 0.085,
+        "redraw_any_rate": 0.0785,
+        "farmer_rate": 0.6881,
+        "seat0_call_rate": 0.3331,
+        "seat0_rob_rate": 0.0628,
+        "seat0_rerob_rate": 0.0163,
+        "bombs_per_game": 0.2086,
+        "rockets_per_game": 0.1809,
+        "by_landlord_seat": {
+          "0": {
+            "n": 6239,
+            "seat0_rate": 0.7365
+          },
+          "1": {
+            "n": 6824,
+            "seat0_rate": 0.295
+          },
+          "2": {
+            "n": 6937,
+            "seat0_rate": 0.2919
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8456,
+          "arm_wins": 8633,
+          "base_rate": 0.4228,
+          "arm_rate": 0.4316,
+          "gain": 349,
+          "loss": 172,
+          "delta_pp": 0.885,
+          "approximate_ci95_pp": [
+            0.662,
+            1.108
+          ]
+        }
+      },
+      "C_agg2": {
+        "win_rate": 0.4365,
+        "landlord_rate": 0.3842,
+        "redraw_mean": 0.0508,
+        "redraw_any_rate": 0.0485,
+        "farmer_rate": 0.6158,
+        "seat0_call_rate": 0.4072,
+        "seat0_rob_rate": 0.0886,
+        "seat0_rerob_rate": 0.0252,
+        "bombs_per_game": 0.2033,
+        "rockets_per_game": 0.1764,
+        "by_landlord_seat": {
+          "0": {
+            "n": 7684,
+            "seat0_rate": 0.6892
+          },
+          "1": {
+            "n": 6064,
+            "seat0_rate": 0.2794
+          },
+          "2": {
+            "n": 6252,
+            "seat0_rate": 0.2783
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8456,
+          "arm_wins": 8730,
+          "base_rate": 0.4228,
+          "arm_rate": 0.4365,
+          "gain": 798,
+          "loss": 524,
+          "delta_pp": 1.37,
+          "approximate_ci95_pp": [
+            1.014,
+            1.726
+          ]
+        }
+      },
+      "D_first_only": {
+        "win_rate": 0.4375,
+        "landlord_rate": 0.3545,
+        "redraw_mean": 0.0508,
+        "redraw_any_rate": 0.0485,
+        "farmer_rate": 0.6455,
+        "seat0_call_rate": 0.4072,
+        "seat0_rob_rate": 0.0605,
+        "seat0_rerob_rate": 0.0159,
+        "bombs_per_game": 0.2029,
+        "rockets_per_game": 0.1761,
+        "by_landlord_seat": {
+          "0": {
+            "n": 7090,
+            "seat0_rate": 0.7049
+          },
+          "1": {
+            "n": 6287,
+            "seat0_rate": 0.2898
+          },
+          "2": {
+            "n": 6623,
+            "seat0_rate": 0.2913
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8456,
+          "arm_wins": 8749,
+          "base_rate": 0.4228,
+          "arm_rate": 0.4375,
+          "gain": 671,
+          "loss": 378,
+          "delta_pp": 1.465,
+          "approximate_ci95_pp": [
+            1.148,
+            1.782
+          ]
+        }
+      },
+      "E_rob_only": {
+        "win_rate": 0.4309,
+        "landlord_rate": 0.3329,
+        "redraw_mean": 0.085,
+        "redraw_any_rate": 0.0785,
+        "farmer_rate": 0.6671,
+        "seat0_call_rate": 0.3331,
+        "seat0_rob_rate": 0.0917,
+        "seat0_rerob_rate": 0.0163,
+        "bombs_per_game": 0.2082,
+        "rockets_per_game": 0.1808,
+        "by_landlord_seat": {
+          "0": {
+            "n": 6658,
+            "seat0_rate": 0.7224
+          },
+          "1": {
+            "n": 6699,
+            "seat0_rate": 0.2888
+          },
+          "2": {
+            "n": 6643,
+            "seat0_rate": 0.2818
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8456,
+          "arm_wins": 8617,
+          "base_rate": 0.4228,
+          "arm_rate": 0.4309,
+          "gain": 441,
+          "loss": 280,
+          "delta_pp": 0.805,
+          "approximate_ci95_pp": [
+            0.542,
+            1.068
+          ]
+        }
+      },
+      "F_rerob_only": {
+        "win_rate": 0.4315,
+        "landlord_rate": 0.3216,
+        "redraw_mean": 0.085,
+        "redraw_any_rate": 0.0785,
+        "farmer_rate": 0.6784,
+        "seat0_call_rate": 0.3331,
+        "seat0_rob_rate": 0.0628,
+        "seat0_rerob_rate": 0.026,
+        "bombs_per_game": 0.2089,
+        "rockets_per_game": 0.1812,
+        "by_landlord_seat": {
+          "0": {
+            "n": 6432,
+            "seat0_rate": 0.7285
+          },
+          "1": {
+            "n": 6718,
+            "seat0_rate": 0.2919
+          },
+          "2": {
+            "n": 6850,
+            "seat0_rate": 0.2896
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8456,
+          "arm_wins": 8631,
+          "base_rate": 0.4228,
+          "arm_rate": 0.4315,
+          "gain": 389,
+          "loss": 214,
+          "delta_pp": 0.875,
+          "approximate_ci95_pp": [
+            0.635,
+            1.115
+          ]
+        }
+      }
+    },
+    "tight": {
+      "A_old": {
+        "win_rate": 0.4377,
+        "landlord_rate": 0.4231,
+        "redraw_mean": 0.4101,
+        "redraw_any_rate": 0.2947,
+        "farmer_rate": 0.5769,
+        "seat0_call_rate": 0.4182,
+        "seat0_rob_rate": 0.0416,
+        "seat0_rerob_rate": 0.0081,
+        "bombs_per_game": 0.2462,
+        "rockets_per_game": 0.2198,
+        "by_landlord_seat": {
+          "0": {
+            "n": 8462,
+            "seat0_rate": 0.7111
+          },
+          "1": {
+            "n": 5752,
+            "seat0_rate": 0.242
+          },
+          "2": {
+            "n": 5786,
+            "seat0_rate": 0.2326
+          }
+        },
+        "vs_base": null
+      },
+      "B_current": {
+        "win_rate": 0.4484,
+        "landlord_rate": 0.4916,
+        "redraw_mean": 0.2895,
+        "redraw_any_rate": 0.2271,
+        "farmer_rate": 0.5083,
+        "seat0_call_rate": 0.5008,
+        "seat0_rob_rate": 0.0384,
+        "seat0_rerob_rate": 0.0075,
+        "bombs_per_game": 0.2343,
+        "rockets_per_game": 0.2056,
+        "by_landlord_seat": {
+          "0": {
+            "n": 9833,
+            "seat0_rate": 0.6715
+          },
+          "1": {
+            "n": 5033,
+            "seat0_rate": 0.2348
+          },
+          "2": {
+            "n": 5134,
+            "seat0_rate": 0.2302
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8755,
+          "arm_wins": 8967,
+          "base_rate": 0.4377,
+          "arm_rate": 0.4484,
+          "gain": 623,
+          "loss": 411,
+          "delta_pp": 1.06,
+          "approximate_ci95_pp": [
+            0.745,
+            1.375
+          ]
+        }
+      },
+      "C_agg2": {
+        "win_rate": 0.4496,
+        "landlord_rate": 0.5722,
+        "redraw_mean": 0.183,
+        "redraw_any_rate": 0.1562,
+        "farmer_rate": 0.4278,
+        "seat0_call_rate": 0.5807,
+        "seat0_rob_rate": 0.0523,
+        "seat0_rerob_rate": 0.0119,
+        "bombs_per_game": 0.2198,
+        "rockets_per_game": 0.1918,
+        "by_landlord_seat": {
+          "0": {
+            "n": 11444,
+            "seat0_rate": 0.6215
+          },
+          "1": {
+            "n": 4186,
+            "seat0_rate": 0.2226
+          },
+          "2": {
+            "n": 4370,
+            "seat0_rate": 0.2169
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8755,
+          "arm_wins": 8992,
+          "base_rate": 0.4377,
+          "arm_rate": 0.4496,
+          "gain": 1160,
+          "loss": 923,
+          "delta_pp": 1.185,
+          "approximate_ci95_pp": [
+            0.738,
+            1.632
+          ]
+        }
+      },
+      "D_first_only": {
+        "win_rate": 0.4516,
+        "landlord_rate": 0.5542,
+        "redraw_mean": 0.183,
+        "redraw_any_rate": 0.1562,
+        "farmer_rate": 0.4458,
+        "seat0_call_rate": 0.5807,
+        "seat0_rob_rate": 0.0348,
+        "seat0_rerob_rate": 0.0069,
+        "bombs_per_game": 0.2202,
+        "rockets_per_game": 0.1919,
+        "by_landlord_seat": {
+          "0": {
+            "n": 11084,
+            "seat0_rate": 0.6289
+          },
+          "1": {
+            "n": 4328,
+            "seat0_rate": 0.2331
+          },
+          "2": {
+            "n": 4588,
+            "seat0_rate": 0.2293
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8755,
+          "arm_wins": 9032,
+          "base_rate": 0.4377,
+          "arm_rate": 0.4516,
+          "gain": 1100,
+          "loss": 823,
+          "delta_pp": 1.385,
+          "approximate_ci95_pp": [
+            0.956,
+            1.814
+          ]
+        }
+      },
+      "E_rob_only": {
+        "win_rate": 0.4466,
+        "landlord_rate": 0.5058,
+        "redraw_mean": 0.2895,
+        "redraw_any_rate": 0.2271,
+        "farmer_rate": 0.4942,
+        "seat0_call_rate": 0.5008,
+        "seat0_rob_rate": 0.0578,
+        "seat0_rerob_rate": 0.0075,
+        "bombs_per_game": 0.2334,
+        "rockets_per_game": 0.2054,
+        "by_landlord_seat": {
+          "0": {
+            "n": 10116,
+            "seat0_rate": 0.6635
+          },
+          "1": {
+            "n": 4946,
+            "seat0_rate": 0.2287
+          },
+          "2": {
+            "n": 4938,
+            "seat0_rate": 0.2203
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8755,
+          "arm_wins": 8931,
+          "base_rate": 0.4377,
+          "arm_rate": 0.4466,
+          "gain": 670,
+          "loss": 494,
+          "delta_pp": 0.88,
+          "approximate_ci95_pp": [
+            0.546,
+            1.214
+          ]
+        }
+      },
+      "F_rerob_only": {
+        "win_rate": 0.4481,
+        "landlord_rate": 0.4974,
+        "redraw_mean": 0.2895,
+        "redraw_any_rate": 0.2271,
+        "farmer_rate": 0.5027,
+        "seat0_call_rate": 0.5008,
+        "seat0_rob_rate": 0.0384,
+        "seat0_rerob_rate": 0.0132,
+        "bombs_per_game": 0.2345,
+        "rockets_per_game": 0.2056,
+        "by_landlord_seat": {
+          "0": {
+            "n": 9947,
+            "seat0_rate": 0.6682
+          },
+          "1": {
+            "n": 4964,
+            "seat0_rate": 0.2325
+          },
+          "2": {
+            "n": 5089,
+            "seat0_rate": 0.2283
+          }
+        },
+        "vs_base": {
+          "n": 20000,
+          "base_wins": 8755,
+          "arm_wins": 8963,
+          "base_rate": 0.4377,
+          "arm_rate": 0.4481,
+          "gain": 643,
+          "loss": 435,
+          "delta_pp": 1.04,
+          "approximate_ci95_pp": [
+            0.719,
+            1.361
+          ]
+        }
+      }
+    }
+  }
+}

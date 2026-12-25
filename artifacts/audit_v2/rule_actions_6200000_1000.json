@@ -1,0 +1,37 @@
+{
+  "deals": 1000,
+  "games": 3000,
+  "sources": {
+    "douzero": 21736,
+    "pass": 9023,
+    "single_move": 421,
+    "two_turn_finish": 429,
+    "finish": 580,
+    "partner_last_card": 78,
+    "bomb_finish": 21,
+    "pressure_review": 19,
+    "cover_finish": 1,
+    "bomb_followup": 2
+  },
+  "changed_vs_model": {
+    "two_turn_finish": 102,
+    "pressure_review": 19,
+    "finish": 7,
+    "bomb_finish": 6,
+    "cover_finish": 1,
+    "partner_last_card": 1,
+    "bomb_followup": 1
+  },
+  "mean_latency_ms_by_source": {
+    "douzero": 5.845,
+    "pass": 0.06,
+    "single_move": 0.032,
+    "two_turn_finish": 0.248,
+    "finish": 0.03,
+    "partner_last_card": 0.097,
+    "bomb_finish": 0.284,
+    "pressure_review": 14.206,
+    "cover_finish": 1.514,
+    "bomb_followup": 0.318
+  }
+}
