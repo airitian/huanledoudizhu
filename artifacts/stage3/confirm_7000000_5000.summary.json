@@ -1,0 +1,269 @@
+{
+  "seed": 7000000,
+  "deals": 5000,
+  "arms": [
+    "B_pure",
+    "D_modified_full",
+    "G_candidate",
+    "G_candidate_endgame"
+  ],
+  "seconds": 1010.8,
+  "by_role": {
+    "landlord": {
+      "D_modified_full_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 1999,
+        "arm_wins": 1995,
+        "base_rate": 0.3998,
+        "arm_rate": 0.399,
+        "gain": 1,
+        "loss": 5,
+        "delta_pp": -0.08,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 1999,
+        "arm_wins": 2000,
+        "base_rate": 0.3998,
+        "arm_rate": 0.4,
+        "gain": 1,
+        "loss": 0,
+        "delta_pp": 0.02,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_endgame_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 1999,
+        "arm_wins": 1995,
+        "base_rate": 0.3998,
+        "arm_rate": 0.399,
+        "gain": 1,
+        "loss": 5,
+        "delta_pp": -0.08,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_down": {
+      "D_modified_full_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2966,
+        "arm_wins": 2816,
+        "base_rate": 0.5932,
+        "arm_rate": 0.5632,
+        "gain": 50,
+        "loss": 200,
+        "delta_pp": -3.0,
+        "approximate_ci95_pp": [
+          -3.614,
+          -2.386
+        ]
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2966,
+        "arm_wins": 2966,
+        "base_rate": 0.5932,
+        "arm_rate": 0.5932,
+        "gain": 0,
+        "loss": 0,
+        "delta_pp": 0.0,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_endgame_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2966,
+        "arm_wins": 2954,
+        "base_rate": 0.5932,
+        "arm_rate": 0.5908,
+        "gain": 4,
+        "loss": 16,
+        "delta_pp": -0.24,
+        "approximate_ci95_pp": null
+      }
+    },
+    "landlord_up": {
+      "D_modified_full_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2950,
+        "arm_wins": 2555,
+        "base_rate": 0.59,
+        "arm_rate": 0.511,
+        "gain": 154,
+        "loss": 549,
+        "delta_pp": -7.9,
+        "approximate_ci95_pp": [
+          -8.916,
+          -6.884
+        ]
+      },
+      "G_candidate_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2950,
+        "arm_wins": 2946,
+        "base_rate": 0.59,
+        "arm_rate": 0.5892,
+        "gain": 4,
+        "loss": 8,
+        "delta_pp": -0.08,
+        "approximate_ci95_pp": null
+      },
+      "G_candidate_endgame_vs_B_pure": {
+        "n": 5000,
+        "base_wins": 2950,
+        "arm_wins": 2927,
+        "base_rate": 0.59,
+        "arm_rate": 0.5854,
+        "gain": 5,
+        "loss": 28,
+        "delta_pp": -0.46,
+        "approximate_ci95_pp": null
+      }
+    }
+  },
+  "pooled": {
+    "D_modified_full_vs_B_pure": {
+      "n": 15000,
+      "base_wins": 7915,
+      "arm_wins": 7366,
+      "base_rate": 0.5277,
+      "arm_rate": 0.4911,
+      "gain": 205,
+      "loss": 754,
+      "delta_pp": -3.66,
+      "approximate_ci95_pp": [
+        -4.06,
+        -3.26
+      ]
+    },
+    "G_candidate_vs_B_pure": {
+      "n": 15000,
+      "base_wins": 7915,
+      "arm_wins": 7912,
+      "base_rate": 0.5277,
+      "arm_rate": 0.5275,
+      "gain": 5,
+      "loss": 8,
+      "delta_pp": -0.02,
+      "approximate_ci95_pp": null
+    },
+    "G_candidate_endgame_vs_B_pure": {
+      "n": 15000,
+      "base_wins": 7915,
+      "arm_wins": 7876,
+      "base_rate": 0.5277,
+      "arm_rate": 0.5251,
+      "gain": 10,
+      "loss": 49,
+      "delta_pp": -0.26,
+      "approximate_ci95_pp": [
+        -0.36,
+        -0.16
+      ]
+    }
+  },
+  "latency": {
+    "B_pure": {
+      "decisions": 160978,
+      "mean_ms": 2.886,
+      "p95_ms": 4.415,
+      "p99_ms": 53.932,
+      "max_ms": 1421.804,
+      "over_500ms": 4
+    },
+    "D_modified_full": {
+      "decisions": 162738,
+      "mean_ms": 2.927,
+      "p95_ms": 2.138,
+      "p99_ms": 54.056,
+      "max_ms": 2597.275,
+      "over_500ms": 205
+    },
+    "G_candidate": {
+      "decisions": 160562,
+      "mean_ms": 0.202,
+      "p95_ms": 0.266,
+      "p99_ms": 0.586,
+      "max_ms": 215.486,
+      "over_500ms": 0
+    },
+    "G_candidate_endgame": {
+      "decisions": 160605,
+      "mean_ms": 2.436,
+      "p95_ms": 0.333,
+      "p99_ms": 47.95,
+      "max_ms": 2303.571,
+      "over_500ms": 185
+    }
+  },
+  "sources": {
+    "B_pure": {
+      "pure_wp": 160978
+    },
+    "D_modified_full": {
+      "douzero": 82896,
+      "pass": 45659,
+      "two_turn_finish": 1811,
+      "finish": 2116,
+      "teammate_lead_protection": 25953,
+      "single_move": 1801,
+      "endgame": 1809,
+      "partner_last_card": 424,
+      "bomb_finish": 107,
+      "pressure_review": 155,
+      "bomb_followup": 3,
+      "cover_finish": 4
+    },
+    "G_candidate": {
+      "douzero": 107657,
+      "pass": 45193,
+      "two_turn_finish": 2071,
+      "finish": 2765,
+      "single_move": 2262,
+      "pressure_review": 133,
+      "partner_last_card": 365,
+      "bomb_finish": 112,
+      "cover_finish": 2,
+      "bomb_followup": 2
+    },
+    "G_candidate_endgame": {
+      "douzero": 105903,
+      "pass": 45230,
+      "two_turn_finish": 2085,
+      "finish": 2725,
+      "single_move": 2324,
+      "endgame": 1748,
+      "pressure_review": 131,
+      "partner_last_card": 345,
+      "bomb_finish": 110,
+      "cover_finish": 2,
+      "bomb_followup": 2
+    }
+  },
+  "bombs": {
+    "B_pure": {
+      "seat0_bombs": 923,
+      "seat0_rockets": 706,
+      "games_with_bomb_or_rocket": 1605,
+      "win_rate_in_those_games": 0.7894
+    },
+    "D_modified_full": {
+      "seat0_bombs": 907,
+      "seat0_rockets": 693,
+      "games_with_bomb_or_rocket": 1577,
+      "win_rate_in_those_games": 0.7546
+    },
+    "G_candidate": {
+      "seat0_bombs": 906,
+      "seat0_rockets": 745,
+      "games_with_bomb_or_rocket": 1630,
+      "win_rate_in_those_games": 0.7853
+    },
+    "G_candidate_endgame": {
+      "seat0_bombs": 910,
+      "seat0_rockets": 750,
+      "games_with_bomb_or_rocket": 1638,
+      "win_rate_in_those_games": 0.7808
+    }
+  }
+}
