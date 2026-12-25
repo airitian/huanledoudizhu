@@ -1,14 +1,14 @@
 # AI 训练交接指南
 
-更新于 2026-12-24。目标是在经典洗牌模式下提高本方胜率，并控制出牌延迟和误操作。建议先读本页，再读[首叫与地主模型报告](experiments/wp_20261224/landlord_model_report.md)。本分支可以独立完成模型下载、模拟发牌、轨迹收集、训练和候选评估。离线工作无需手机、API 密钥或在线大模型。
+更新于 2026-12-24（审计版 optimize/douzero-audit-v2）。目标是在经典洗牌模式下提高本方胜率，并控制出牌延迟和误操作。建议先读本页，再读[首叫与地主模型报告](experiments/wp_20261224/landlord_model_report.md)。本分支可以独立完成模型下载、模拟发牌、轨迹收集、训练和候选评估。离线工作无需手机、API 密钥或在线大模型。
 
 ## 1. 当前结论和下一步
 
 | 项目 | 当前状态 | 下一步 |
 |---|---|---|
 | 三个角色 | `landlord`、`landlord_down`、`landlord_up` 均使用 WP LSTM | 先单独训练地主下家，保持地主和另一位农民不变 |
-| 叫牌 | 无人叫过时评分 > 0.10 才叫，抢 ≥ 0.40，再抢 > 0.50 | 单独对照抢地主门槛。现有 `paired_opening` 只比较首叫，改抢牌前先参数化 `auction` 并扩展边界测试 |
-| 农民配合 | `partner_last_card`、`pressure_review`、`cover_finish` 均启用 | 保留明确的队友收尾，优先研究地主还剩 3 至 6 张时的接牌和让牌 |
+| 叫牌 | 首叫 > 0.00，抢 ≥ 0.40，再抢 > 0.50（20000组独立验证：仅降首叫+0.33~0.62pp） | 仅模拟胜率口径，未建模欢乐豆/倍数；真机复核豆子收益 |
+| 农民配合 | partner_last/pressure/cover/bomb/two_turn 启用；teammate_protection、exit_guard、残局搜索已关闭（消融有害） | 新规则先单规则消融，再组合；队友为真人时队友保护收益另测 |
 | 炸弹和残局 | 简单提前开炸表现更差，地主强制拦截未带来净收益 | 查阅反事实明细，避免重复试验。新规则先单独测，再与其他规则组合 |
 | 手机 | 2400×1080 经典场，cards15 YOLO，状态同步后才使用模型 | 没有本轮真机验证。离线确认收益后再做单局验证 |
 
@@ -92,3 +92,13 @@ python -m scripts.evaluate_wp --run artifacts/v1/down --seed 4000000 --games 240
 手机或视觉开发需要完整工作区。若使用上方稀疏检出，先执行 `git sparse-checkout disable`，留意仓库历史图片和 LFS 占用。安装 `python -m pip install -r requirements.txt`，执行 `python -m scripts.prepare_assets --phone`，然后 `python -m pytest -q -rs`。`requirements-win311.lock` 是原电脑环境快照。`check-offline.cmd` 和 `verify-phone.cmd` 预期 Windows 仓库根目录有 `.venv`。先用 `verify-phone.cmd` 无点击检查，确认设备、分辨率和大厅匹配。`config/device.yaml` 默认留空序列号。勿提交本机序列号、手机录像、截图、凭据、虚拟环境或训练生成物。
 
 训练环境无需启动手机入口。`python single_game.py --one-game` 会实际点击并进入一局，可能消耗欢乐豆。`main.py` 可能连续开局。向其他 AI 交接时默认先离线验证，不把小样本候选自动写进正式配置。真机验证记录需分开统计截图识别、模型调用、点击、托管、胜负和欢乐豆变化。
+
+
+## 7. 2026-12-24 审计版结论（optimize/douzero-audit-v2）
+- 本地推理与 kwai/DouZero 原版等价（1500局面特征/选牌一致，5000副A/B逐局相同）。
+- 修复农民 last_move_dict 过牌语义（+2.68~4.24pp）与飞机带单翼对子翼合法性。
+- 全策略较纯WP pooled -3.63pp（开发5000副）/-3.66pp（独立5000副），聚类CI见 artifacts/audit_v2/cluster_ci_*.json。
+- 农民胜率异常主因竞叫强牌筛选，不是角色映射。
+- 汇总见 FINAL_REPORT_20261224.md，审计明细见 AUDIT_V2_20261224.md，原始数据在 artifacts/。
+- 回滚：切回 optimize/ai-training-handoff 分支即可，原始WP权重未修改。
+- 暂停新增策略与重训出牌模型；真机验证待技术负责人审查后进行。
