@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import csv
 import math
 import random
@@ -110,6 +111,7 @@ def main() -> None:
 
     # 2. N 个离线状态合法率与耗时验收
     router = TimedRouter(cfg.strategy) if args.profile else StrategyRouter(cfg.strategy)
+    atexit.register(router.close)
     # 权重就绪情况先说清楚: 未就绪 = 本次只验收规则兜底, 不是 DouZero。
     ready = {role: router.engine.is_ready(role)
              for role in ("landlord", "landlord_up", "landlord_down")}

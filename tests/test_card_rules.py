@@ -49,3 +49,13 @@ def test_can_beat_and_legal_generation():
     assert ranks_to_env(["BJ"]) in legal
     assert ranks_to_env(["SJ", "BJ"]) in legal
     assert ranks_to_env(["J"]) not in legal
+
+
+def test_plane_single_wings_may_share_a_rank():
+    # 333444+55 and 333444555+667 are legal plane-with-singles plays.
+    assert get_move_type([3, 3, 3, 4, 4, 4, 5, 5])["type"] == TYPE_11_SERIAL_3_1
+    assert get_move_type([3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7])["type"] == TYPE_11_SERIAL_3_1
+    legal = CardRules.generate_legal_moves([3, 3, 3, 4, 4, 4, 5, 5], [])
+    assert [3, 3, 3, 4, 4, 4, 5, 5] in legal
+    # A wing may not use a body rank's fourth card.
+    assert get_move_type([3, 3, 3, 3, 4, 4, 4, 5])["type"] != TYPE_11_SERIAL_3_1

@@ -20,7 +20,7 @@ class TakeSingle:
 
 
 def test_team_control_and_landlord_still_to_act():
-    router = StrategyRouter({"endgame": {"enabled": False}}, TakeSingle())
+    router = StrategyRouter({"endgame": {"enabled": False}, "teammate_protection": True}, TakeSingle())
     st = GameState()
     hand = ["SJ"] + list("22KKKKJJJJT74444")
     assert st.initialize_round(hand, "left")
@@ -60,7 +60,7 @@ def test_two_turn_finish_requires_unbeatable_control():
         assert st.record_play("me", list(move))
     assert st.record_play("right", ["5"])
     assert st.record_play("left", ["6"])
-    router = StrategyRouter({"endgame": {"enabled": False}}, TakeSingle())
+    router = StrategyRouter({"endgame": {"enabled": False}, "teammate_protection": True}, TakeSingle())
     decision = router.decide_play(st)
     assert decision.source == "two_turn_finish"
     assert decision.cards_ranks == ["SJ", "BJ"]

@@ -183,9 +183,9 @@ def encode_douzero_resnet_obs(
              (剩余牌数 one-hot 1 行 + 6 组牌面 54 维 6 行 + 32 手历史)
     x_batch: (num_legal, 15) —— bid_info(12) + multiply_info(3), 与动作无关。
 
-    注意: 项目 game/state.py 目前不提供 bid_info / multiply_info, 这里按
-    "未知信息" 置零 (上游 x 只是重复 4 次拼到卷积特征后, 不影响 z 主干)。
-    若 infoset 后续补上这两个字段, 会自动改用真实值并做维度校验。
+    bid_info / multiply_info 缺失时使用上游 InfoSet 的位置相关默认值
+    (douzero/env/game.py), 不再置零: 置零是训练分布外输入。
+    若 infoset 提供真实值, 自动改用真实值并做维度校验。
     """
     num_legal = len(legal_actions)
     played_dict: Dict[str, List[int]] = infoset.get("played_cards", {})  # type: ignore[assignment]
@@ -213,8 +213,15 @@ def encode_douzero_resnet_obs(
         z_batch[i, 0, :] = cards2array(action)
         z_batch[i, 1:, :] = z_base
 
-    bid_info = np.asarray(infoset.get("bid_info", np.zeros(12, dtype=np.float32)), dtype=np.float32).flatten()
-    mul_info = np.asarray(infoset.get("multiply_info", np.zeros(3, dtype=np.float32)), dtype=np.float32).flatten()
+    position = infoset.get("player_position", "landlord")
+    if position in ("landlord_up", "landlord_down"):
+        default_bid = [1, 0.2, 1, 1, 3.5, 1, 1, 5, 4, 1.035, 1, 0.15]
+        default_mul = [1, 2.5, 1.3]
+    else:
+        default_bid = [1, 0.5, 1, 1, 1, 1, 1, 5, -4, 1, 1, 1]
+        default_mul = [1, 0.8, 1.3]
+    bid_info = np.asarray(infoset.get("bid_info", default_bid), dtype=np.float32).flatten()
+    mul_info = np.asarray(infoset.get("multiply_info", default_mul), dtype=np.float32).flatten()
     if bid_info.size != 12 or mul_info.size != 3:
         raise ValueError(f"ResNet x 特征维度异常: bid_info={bid_info.size}(期望12), multiply_info={mul_info.size}(期望3)")
     x_no_action = np.hstack((bid_info, mul_info))

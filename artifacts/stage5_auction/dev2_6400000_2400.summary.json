@@ -1,0 +1,808 @@
+{
+  "seed": 6400000,
+  "deals": 2400,
+  "arms": {
+    "current": [
+      0.1,
+      0.4,
+      0.5
+    ],
+    "first0": [
+      0.0,
+      0.4,
+      0.5
+    ],
+    "first_neg10": [
+      -0.1,
+      0.4,
+      0.5
+    ],
+    "first_neg20": [
+      -0.2,
+      0.4,
+      0.5
+    ],
+    "always": [
+      -1.0,
+      0.4,
+      0.5
+    ],
+    "agg2": [
+      0.0,
+      0.3,
+      0.4
+    ],
+    "agg3": [
+      -0.1,
+      0.3,
+      0.4
+    ],
+    "rob20": [
+      0.1,
+      0.2,
+      0.4
+    ]
+  },
+  "seconds": 125.4,
+  "by_profile": {
+    "standard": {
+      "current": {
+        "win_rate": 0.4233,
+        "landlord_rate": 0.3912,
+        "redraw_mean": 0.1767,
+        "by_landlord_seat": {
+          "0": {
+            "n": 939,
+            "seat0_rate": 0.7178
+          },
+          "1": {
+            "n": 747,
+            "seat0_rate": 0.2423
+          },
+          "2": {
+            "n": 714,
+            "seat0_rate": 0.2255
+          }
+        },
+        "vs_base": null
+      },
+      "first0": {
+        "win_rate": 0.4279,
+        "landlord_rate": 0.4429,
+        "redraw_mean": 0.1121,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1063,
+            "seat0_rate": 0.6792
+          },
+          "1": {
+            "n": 671,
+            "seat0_rate": 0.2325
+          },
+          "2": {
+            "n": 666,
+            "seat0_rate": 0.2237
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1027,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4279,
+          "gain": 50,
+          "loss": 39,
+          "delta_pp": 0.458,
+          "approximate_ci95_pp": [
+            -0.312,
+            1.229
+          ]
+        }
+      },
+      "first_neg10": {
+        "win_rate": 0.4246,
+        "landlord_rate": 0.4908,
+        "redraw_mean": 0.0579,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1178,
+            "seat0_rate": 0.6273
+          },
+          "1": {
+            "n": 606,
+            "seat0_rate": 0.236
+          },
+          "2": {
+            "n": 616,
+            "seat0_rate": 0.2224
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1019,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4246,
+          "gain": 79,
+          "loss": 76,
+          "delta_pp": 0.125,
+          "approximate_ci95_pp": [
+            -0.892,
+            1.142
+          ]
+        }
+      },
+      "first_neg20": {
+        "win_rate": 0.4171,
+        "landlord_rate": 0.5246,
+        "redraw_mean": 0.0225,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1259,
+            "seat0_rate": 0.5933
+          },
+          "1": {
+            "n": 546,
+            "seat0_rate": 0.2271
+          },
+          "2": {
+            "n": 595,
+            "seat0_rate": 0.2185
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1001,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4171,
+          "gain": 97,
+          "loss": 112,
+          "delta_pp": -0.625,
+          "approximate_ci95_pp": [
+            -1.806,
+            0.556
+          ]
+        }
+      },
+      "always": {
+        "win_rate": 0.4142,
+        "landlord_rate": 0.5504,
+        "redraw_mean": 0.0,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1321,
+            "seat0_rate": 0.5685
+          },
+          "1": {
+            "n": 499,
+            "seat0_rate": 0.2325
+          },
+          "2": {
+            "n": 580,
+            "seat0_rate": 0.219
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 994,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4142,
+          "gain": 111,
+          "loss": 133,
+          "delta_pp": -0.917,
+          "approximate_ci95_pp": [
+            -2.192,
+            0.359
+          ]
+        }
+      },
+      "agg2": {
+        "win_rate": 0.4304,
+        "landlord_rate": 0.4646,
+        "redraw_mean": 0.1121,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1115,
+            "seat0_rate": 0.6762
+          },
+          "1": {
+            "n": 653,
+            "seat0_rate": 0.2251
+          },
+          "2": {
+            "n": 632,
+            "seat0_rate": 0.2089
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1033,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4304,
+          "gain": 67,
+          "loss": 50,
+          "delta_pp": 0.708,
+          "approximate_ci95_pp": [
+            -0.175,
+            1.591
+          ]
+        }
+      },
+      "agg3": {
+        "win_rate": 0.4275,
+        "landlord_rate": 0.5121,
+        "redraw_mean": 0.0579,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1229,
+            "seat0_rate": 0.6273
+          },
+          "1": {
+            "n": 588,
+            "seat0_rate": 0.2279
+          },
+          "2": {
+            "n": 583,
+            "seat0_rate": 0.2075
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1026,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4275,
+          "gain": 96,
+          "loss": 86,
+          "delta_pp": 0.417,
+          "approximate_ci95_pp": [
+            -0.685,
+            1.519
+          ]
+        }
+      },
+      "rob20": {
+        "win_rate": 0.4271,
+        "landlord_rate": 0.4325,
+        "redraw_mean": 0.1767,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1038,
+            "seat0_rate": 0.7052
+          },
+          "1": {
+            "n": 716,
+            "seat0_rate": 0.2304
+          },
+          "2": {
+            "n": 646,
+            "seat0_rate": 0.1981
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1016,
+          "arm_wins": 1025,
+          "base_rate": 0.4233,
+          "arm_rate": 0.4271,
+          "gain": 29,
+          "loss": 20,
+          "delta_pp": 0.375,
+          "approximate_ci95_pp": [
+            -0.197,
+            0.947
+          ]
+        }
+      }
+    },
+    "active": {
+      "current": {
+        "win_rate": 0.4129,
+        "landlord_rate": 0.31,
+        "redraw_mean": 0.0908,
+        "by_landlord_seat": {
+          "0": {
+            "n": 744,
+            "seat0_rate": 0.7433
+          },
+          "1": {
+            "n": 832,
+            "seat0_rate": 0.268
+          },
+          "2": {
+            "n": 824,
+            "seat0_rate": 0.2609
+          }
+        },
+        "vs_base": null
+      },
+      "first0": {
+        "win_rate": 0.4175,
+        "landlord_rate": 0.3513,
+        "redraw_mean": 0.0517,
+        "by_landlord_seat": {
+          "0": {
+            "n": 843,
+            "seat0_rate": 0.7106
+          },
+          "1": {
+            "n": 769,
+            "seat0_rate": 0.2588
+          },
+          "2": {
+            "n": 788,
+            "seat0_rate": 0.2589
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 1002,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4175,
+          "gain": 41,
+          "loss": 30,
+          "delta_pp": 0.458,
+          "approximate_ci95_pp": [
+            -0.23,
+            1.146
+          ]
+        }
+      },
+      "first_neg10": {
+        "win_rate": 0.4171,
+        "landlord_rate": 0.3896,
+        "redraw_mean": 0.0275,
+        "by_landlord_seat": {
+          "0": {
+            "n": 935,
+            "seat0_rate": 0.6652
+          },
+          "1": {
+            "n": 715,
+            "seat0_rate": 0.2601
+          },
+          "2": {
+            "n": 750,
+            "seat0_rate": 0.2573
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 1001,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4171,
+          "gain": 63,
+          "loss": 53,
+          "delta_pp": 0.417,
+          "approximate_ci95_pp": [
+            -0.463,
+            1.296
+          ]
+        }
+      },
+      "first_neg20": {
+        "win_rate": 0.4138,
+        "landlord_rate": 0.4129,
+        "redraw_mean": 0.0112,
+        "by_landlord_seat": {
+          "0": {
+            "n": 991,
+            "seat0_rate": 0.6347
+          },
+          "1": {
+            "n": 672,
+            "seat0_rate": 0.2574
+          },
+          "2": {
+            "n": 737,
+            "seat0_rate": 0.2592
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 993,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4138,
+          "gain": 72,
+          "loss": 70,
+          "delta_pp": 0.083,
+          "approximate_ci95_pp": [
+            -0.89,
+            1.057
+          ]
+        }
+      },
+      "always": {
+        "win_rate": 0.4133,
+        "landlord_rate": 0.4296,
+        "redraw_mean": 0.0,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1031,
+            "seat0_rate": 0.6178
+          },
+          "1": {
+            "n": 643,
+            "seat0_rate": 0.2582
+          },
+          "2": {
+            "n": 726,
+            "seat0_rate": 0.2603
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 992,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4133,
+          "gain": 82,
+          "loss": 81,
+          "delta_pp": 0.042,
+          "approximate_ci95_pp": [
+            -1.001,
+            1.085
+          ]
+        }
+      },
+      "agg2": {
+        "win_rate": 0.4229,
+        "landlord_rate": 0.3812,
+        "redraw_mean": 0.0517,
+        "by_landlord_seat": {
+          "0": {
+            "n": 915,
+            "seat0_rate": 0.7071
+          },
+          "1": {
+            "n": 739,
+            "seat0_rate": 0.2517
+          },
+          "2": {
+            "n": 746,
+            "seat0_rate": 0.244
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 1015,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4229,
+          "gain": 67,
+          "loss": 43,
+          "delta_pp": 1.0,
+          "approximate_ci95_pp": [
+            0.144,
+            1.856
+          ]
+        }
+      },
+      "agg3": {
+        "win_rate": 0.4221,
+        "landlord_rate": 0.4192,
+        "redraw_mean": 0.0275,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1006,
+            "seat0_rate": 0.665
+          },
+          "1": {
+            "n": 686,
+            "seat0_rate": 0.2522
+          },
+          "2": {
+            "n": 708,
+            "seat0_rate": 0.2415
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 1013,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4221,
+          "gain": 88,
+          "loss": 66,
+          "delta_pp": 0.917,
+          "approximate_ci95_pp": [
+            -0.096,
+            1.93
+          ]
+        }
+      },
+      "rob20": {
+        "win_rate": 0.4179,
+        "landlord_rate": 0.3683,
+        "redraw_mean": 0.0908,
+        "by_landlord_seat": {
+          "0": {
+            "n": 884,
+            "seat0_rate": 0.7195
+          },
+          "1": {
+            "n": 779,
+            "seat0_rate": 0.2529
+          },
+          "2": {
+            "n": 737,
+            "seat0_rate": 0.2307
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 991,
+          "arm_wins": 1003,
+          "base_rate": 0.4129,
+          "arm_rate": 0.4179,
+          "gain": 42,
+          "loss": 30,
+          "delta_pp": 0.5,
+          "approximate_ci95_pp": [
+            -0.193,
+            1.193
+          ]
+        }
+      }
+    },
+    "tight": {
+      "current": {
+        "win_rate": 0.4408,
+        "landlord_rate": 0.4925,
+        "redraw_mean": 0.29,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1182,
+            "seat0_rate": 0.6734
+          },
+          "1": {
+            "n": 615,
+            "seat0_rate": 0.213
+          },
+          "2": {
+            "n": 603,
+            "seat0_rate": 0.2172
+          }
+        },
+        "vs_base": null
+      },
+      "first0": {
+        "win_rate": 0.4429,
+        "landlord_rate": 0.5542,
+        "redraw_mean": 0.1829,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1330,
+            "seat0_rate": 0.6323
+          },
+          "1": {
+            "n": 536,
+            "seat0_rate": 0.2034
+          },
+          "2": {
+            "n": 534,
+            "seat0_rate": 0.2116
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1063,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4429,
+          "gain": 64,
+          "loss": 59,
+          "delta_pp": 0.208,
+          "approximate_ci95_pp": [
+            -0.698,
+            1.114
+          ]
+        }
+      },
+      "first_neg10": {
+        "win_rate": 0.4354,
+        "landlord_rate": 0.6058,
+        "redraw_mean": 0.0967,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1454,
+            "seat0_rate": 0.5846
+          },
+          "1": {
+            "n": 462,
+            "seat0_rate": 0.2035
+          },
+          "2": {
+            "n": 484,
+            "seat0_rate": 0.2087
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1045,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4354,
+          "gain": 104,
+          "loss": 117,
+          "delta_pp": -0.542,
+          "approximate_ci95_pp": [
+            -1.756,
+            0.672
+          ]
+        }
+      },
+      "first_neg20": {
+        "win_rate": 0.4225,
+        "landlord_rate": 0.6396,
+        "redraw_mean": 0.0396,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1535,
+            "seat0_rate": 0.5459
+          },
+          "1": {
+            "n": 405,
+            "seat0_rate": 0.2
+          },
+          "2": {
+            "n": 460,
+            "seat0_rate": 0.2065
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1014,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4225,
+          "gain": 119,
+          "loss": 163,
+          "delta_pp": -1.833,
+          "approximate_ci95_pp": [
+            -3.203,
+            -0.464
+          ]
+        }
+      },
+      "always": {
+        "win_rate": 0.4142,
+        "landlord_rate": 0.67,
+        "redraw_mean": 0.0,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1608,
+            "seat0_rate": 0.5187
+          },
+          "1": {
+            "n": 357,
+            "seat0_rate": 0.1989
+          },
+          "2": {
+            "n": 435,
+            "seat0_rate": 0.2046
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 994,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4142,
+          "gain": 134,
+          "loss": 198,
+          "delta_pp": -2.667,
+          "approximate_ci95_pp": [
+            -4.151,
+            -1.182
+          ]
+        }
+      },
+      "agg2": {
+        "win_rate": 0.4454,
+        "landlord_rate": 0.5696,
+        "redraw_mean": 0.1829,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1367,
+            "seat0_rate": 0.632
+          },
+          "1": {
+            "n": 522,
+            "seat0_rate": 0.2011
+          },
+          "2": {
+            "n": 511,
+            "seat0_rate": 0.1957
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1069,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4454,
+          "gain": 75,
+          "loss": 64,
+          "delta_pp": 0.458,
+          "approximate_ci95_pp": [
+            -0.505,
+            1.421
+          ]
+        }
+      },
+      "agg3": {
+        "win_rate": 0.4375,
+        "landlord_rate": 0.6196,
+        "redraw_mean": 0.0967,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1487,
+            "seat0_rate": 0.5864
+          },
+          "1": {
+            "n": 449,
+            "seat0_rate": 0.2004
+          },
+          "2": {
+            "n": 464,
+            "seat0_rate": 0.1897
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1050,
+          "base_rate": 0.4408,
+          "arm_rate": 0.4375,
+          "gain": 114,
+          "loss": 122,
+          "delta_pp": -0.333,
+          "approximate_ci95_pp": [
+            -1.588,
+            0.921
+          ]
+        }
+      },
+      "rob20": {
+        "win_rate": 0.445,
+        "landlord_rate": 0.5296,
+        "redraw_mean": 0.29,
+        "by_landlord_seat": {
+          "0": {
+            "n": 1271,
+            "seat0_rate": 0.6633
+          },
+          "1": {
+            "n": 585,
+            "seat0_rate": 0.2051
+          },
+          "2": {
+            "n": 544,
+            "seat0_rate": 0.193
+          }
+        },
+        "vs_base": {
+          "n": 2400,
+          "base_wins": 1058,
+          "arm_wins": 1068,
+          "base_rate": 0.4408,
+          "arm_rate": 0.445,
+          "gain": 26,
+          "loss": 16,
+          "delta_pp": 0.417,
+          "approximate_ci95_pp": [
+            -0.112,
+            0.946
+          ]
+        }
+      }
+    }
+  }
+}

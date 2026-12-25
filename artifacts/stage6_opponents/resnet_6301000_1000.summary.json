@@ -1,0 +1,55 @@
+{
+  "seed": 6301000,
+  "deals": 1000,
+  "types": [
+    "resnet",
+    "mixed_resnet_wp"
+  ],
+  "seconds": 491.9,
+  "weights_sha256": {
+    "models/douzero_official/douzero_WP/landlord.ckpt": "132e26479fcb69f457ddbf1ad32a7bdc3aa73cde80a28cc91f29a62c6075955a",
+    "models/douzero_official/douzero_WP/landlord_up.ckpt": "b849ea518e66f088d635d3a29956da880f7b5ca89fabc5f70fc356c106ca6a15",
+    "models/douzero_official/douzero_WP/landlord_down.ckpt": "964720faf583f4905662c94aaf73b1a97352b76ae3686fcc949beabbacdd95d1",
+    "models/douzero_official/douzero_ADP/landlord.ckpt": "6f2971813495e9c509cbd4a101213c49587472942fa0f018d04c139a6a647c2d",
+    "models/douzero_official/douzero_ADP/landlord_up.ckpt": "7fb7c495ff095db2ddadd8f9f8fd53cad840211578dabc83bbcc8d75085f843e",
+    "models/douzero_official/douzero_ADP/landlord_down.ckpt": "c173dbe30258f19b6392c30ab1e330b6b3090bbd9ccdc89a9b18123a6ab6e2d9"
+  },
+  "by_role": {
+    "landlord": {
+      "resnet": {
+        "n": 1000,
+        "seat0_wins": 733,
+        "seat0_rate": 0.733
+      },
+      "mixed_resnet_wp": {
+        "n": 1000,
+        "seat0_wins": 574,
+        "seat0_rate": 0.574
+      }
+    },
+    "landlord_down": {
+      "resnet": {
+        "n": 1000,
+        "seat0_wins": 480,
+        "seat0_rate": 0.48
+      },
+      "mixed_resnet_wp": {
+        "n": 1000,
+        "seat0_wins": 401,
+        "seat0_rate": 0.401
+      }
+    },
+    "landlord_up": {
+      "resnet": {
+        "n": 1000,
+        "seat0_wins": 579,
+        "seat0_rate": 0.579
+      },
+      "mixed_resnet_wp": {
+        "n": 1000,
+        "seat0_wins": 709,
+        "seat0_rate": 0.709
+      }
+    }
+  }
+}

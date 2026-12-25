@@ -91,3 +91,20 @@ def test_shared_history_scores_match_original_batch():
             torch.testing.assert_close(full, compact, rtol=1e-5, atol=1e-6)
             assert full.argmax() == compact.argmax()
     assert len(roles) == 3
+
+
+def test_close_stops_worker_and_allows_restart():
+    engine = Engine()
+    engine.release.set()
+    router = StrategyRouter({"timing": {"engine_timeout_s": 2}}, engine)
+    st = make_random_state(1002)
+    assert router.decide_play(st).source == "douzero"
+    first_thread = router._engine_thread
+    assert first_thread is not None and first_thread.is_alive()
+    router.close()
+    router.close()  # idempotent
+    assert not first_thread.is_alive()
+    assert router._engine_jobs is None and router._engine_thread is None
+    assert router.decide_play(st).source == "douzero"
+    assert router._engine_thread is not first_thread
+    router.close()

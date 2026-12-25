@@ -45,7 +45,7 @@ def partner_state(role):
 @pytest.mark.parametrize("role,other", [("down", "up"), ("up", "down")])
 def test_partner_review_is_seat_specific_and_respects_time(role, other):
     st = partner_state(role)
-    cfg = {"endgame": {"enabled": False}, other + "_partner_review": True}
+    cfg = {"endgame": {"enabled": False}, "teammate_protection": True, other + "_partner_review": True}
     assert StrategyRouter(cfg, PartnerEngine([20])).decide_play(st).source == "teammate_lead_protection"
     cfg[role + "_partner_review"] = True
     router = StrategyRouter(cfg, PartnerEngine([20]))

@@ -41,3 +41,31 @@ def test_missed_play_triggers_desync_without_guessing():
     ok = st.record_play("left", ["K"], observed_remaining=15)
     assert ok is False
     assert st.state_synced is False
+
+
+def test_infoset_last_move_dict_pass_overwrites_like_official_douzero():
+    # kwai/DouZero GameEnv.step: last_move_dict[acting] = action, pass included.
+    st = GameState()
+    hand = ["3", "3", "4", "4", "5", "5", "6", "6", "7", "7", "8", "8", "9", "9", "10", "10", "A"]
+    assert st.initialize_round(hand, landlord_seat="left")  # me = landlord_down
+    assert st.record_play("left", ["K"])       # landlord leads K
+    assert st.record_play("me", ["A"])         # down beats with A
+    assert st.record_play("right", [])         # up passes
+    assert st.record_play("left", [])          # landlord passes
+    info = st.to_douzero_infoset()
+    assert info["last_move_dict"]["landlord"] == []
+    assert info["last_move_dict"]["landlord_up"] == []
+    assert info["last_move_dict"]["landlord_down"] == [14]
+    assert info["last_move"] == []  # both passed: free lead
+    # Router-facing last non-pass move is unchanged.
+    assert st.last_move_by_seat["left"] == [13]
+
+
+def test_three_landlord_cards_are_remaining_bottom_cards():
+    state = GameState()
+    hand = ["BJ", "SJ", "2", "2", "A", "A", "K", "K", "Q", "Q",
+            "J", "J", "T", "T", "9", "9", "8", "8", "7", "7"]
+    assert state.initialize_round(hand, "me", ["7", "7", "8"])
+    assert sorted(state.to_douzero_infoset()["three_landlord_cards"]) == [7, 7, 8]
+    assert state.record_play("me", ["7", "7"])
+    assert state.to_douzero_infoset()["three_landlord_cards"] == [8]

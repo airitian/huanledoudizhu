@@ -85,8 +85,10 @@ engine:
     weights_dir: "models/alphadou"
 
 bid_double:
-  # 经典场静态阈值。首叫经过 WP 离线对照，抢和再抢沿用经典值。
-  call_threshold: 0.10          # 无人叫过且评分严格大于 0.10 时叫地主
+  # 2026-12-24 纯WP竞叫20000组独立验证（seed8000000，三种对手）:
+  # 仅首叫0.10->0.00 模拟胜率 +0.33~+0.62pp，95%CI均不含零；
+  # 降抢/再抢单独有害或中性，故保留0.40/0.50。仅胜率口径，未建模欢乐豆。
+  call_threshold: 0.00          # 无人叫过且评分严格大于 0.00 时叫地主
   rob_threshold: 0.40           # 有人叫过 >= 0.4 抢地主
   rerob_threshold: 0.50         # 自己叫过被抢 > 0.5 再抢
   mingpai_threshold: 1.50       # 仅地主局前分超过 1.5 时考虑明牌
@@ -102,17 +104,21 @@ bid_double:
 
 # 确认能收尾再主动开炸。地主只剩一两张时检查是否会直接送走。
 bomb_control: true
-exit_guard: true
+# 2026-12-24 同牌消融（3000副开发+5000副独立确认，对手/队友纯WP）:
+# 队友保护让牌 pooled -3.83pp、exit_guard 上家 -0.57pp、残局搜索 -0.26pp，故关闭。
+teammate_protection: false
+exit_guard: false
 partner_last_card: true  # 地主已过，作为下家让队友自由领出最后一张
 pressure_review: true  # 地主余 3 至 6 张、队友已过时复核让牌风险
 cover_finish: true  # 农民接地主后可一手走完，复核仅有小概率反炸的机会
+two_turn_finish: true  # 无人能压时控住一手再一手走完
 hold_bombs: false  # 实验选项，开局有普通散牌可接小单时不炸
 # 地主只剩少量牌且地主下家有合法应对时，避免模型过牌错过最后拦截机会
 farmer_down_cover: false
 farmer_down_cover_max_left: 4
 
 endgame:
-  enabled: true
+  enabled: false  # 独立确认集 -0.26pp 且有 >500ms 长尾，暂关；代码保留待改进后复测
   # 总剩余牌数 <= 阈值 或 存在明牌且手牌较少时触发残局算杀
   max_total_left: 16
   max_my_cards: 9

@@ -93,19 +93,21 @@ class StrategyRouter:
         # 出牌。用锁保护任务提交，保证同一 router 同时最多一个引擎前向。
         self._engine_call_lock = threading.Lock()
         self._engine_jobs = None
+        self._engine_thread = None
         self._engine_pending = None
         self.bomb_control = bool(strategy_cfg.get("bomb_control", True))
-        self.exit_guard = bool(strategy_cfg.get("exit_guard", True))
+        self.exit_guard = bool(strategy_cfg.get("exit_guard", False))  # audited off 2026-12-24
         self.pressure_review = bool(strategy_cfg.get("pressure_review", False))
         self.cover_finish = bool(strategy_cfg.get("cover_finish", False))
         self.hold_bombs = bool(strategy_cfg.get("hold_bombs", False))
-        self.teammate_protection = bool(strategy_cfg.get("teammate_protection", True))
+        self.teammate_protection = bool(strategy_cfg.get("teammate_protection", False))  # audited off 2026-12-24
         self.partner_last_card = bool(strategy_cfg.get("partner_last_card", False))
         self.landlord_block_last = bool(strategy_cfg.get("landlord_block_last", False))
         self.down_partner_review = bool(strategy_cfg.get("down_partner_review", False))
         self.up_partner_review = bool(strategy_cfg.get("up_partner_review", False))
         self.farmer_down_cover = bool(strategy_cfg.get("farmer_down_cover", False))
         self.farmer_down_cover_max_left = int(strategy_cfg.get("farmer_down_cover_max_left", 4))
+        self.two_turn_finish = bool(strategy_cfg.get("two_turn_finish", True))
         # M9: 引擎加载失败不能静默吞掉。构造时即把 load_errors 打到日志
         # (E_ENGINE_LOAD), 并留在 self.engine_load_errors 供调用方/诊断查看;
         # 权重缺失时 is_ready() 为 False, 本回合自然走纯规则兜底。
@@ -186,7 +188,7 @@ class StrategyRouter:
             return self._fallback_rule(state, legal_moves, t0, "记牌器双王与牌史冲突，本手跳过推算")
 
         # 地主已过，下家再过就轮到队友自由领出最后一张，避免采样平局时抢牌。
-        if (self.partner_last_card and self.teammate_protection
+        if (self.partner_last_card
                 and state.my_role == "landlord_down" and state.num_cards_left["right"] == 1
                 and len(state.play_history) >= 2 and [] in legal_moves
                 and state.play_history[-2].seat == "right" and state.play_history[-2].cards_env
@@ -199,7 +201,7 @@ class StrategyRouter:
 
         # 已知牌足以排除更大的牌时，可以控住这一手再一次出完。
         # 用两家未知牌的并集作保守上界，不读取对手暗牌分布。
-        if len(state.my_hand_env) <= self.endgame_max_my_cards:
+        if self.two_turn_finish and len(state.my_hand_env) <= self.endgame_max_my_cards:
             control = self._two_turn_finish(state, legal_moves)
             if control:
                 return StrategyDecision(
@@ -413,6 +415,24 @@ class StrategyRouter:
                 return list(move)
         return None
 
+    def close(self, timeout_s: float = 5.0) -> None:
+        """Stop the inference worker and wait for it, if it was started.
+
+        Explicit shutdown avoids waking a torch-using daemon thread during
+        interpreter teardown, which can abort the process on some
+        Python/torch combinations. Safe to call repeatedly; a later engine
+        call starts a fresh worker.
+        """
+        with self._engine_call_lock:
+            jobs, thread = self._engine_jobs, self._engine_thread
+            self._engine_jobs = None
+            self._engine_thread = None
+            self._engine_pending = None
+        if jobs is not None:
+            jobs.put(None)
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout_s)
+
     def _call_engine_with_timeout(
         self,
         state: GameState,
@@ -431,11 +451,13 @@ class StrategyRouter:
                 if self._engine_jobs is None:
                     jobs = SimpleQueue()
                     prepare = getattr(self.engine, "prepare_inference_thread", None)
-                    threading.Thread(target=_engine_worker, args=(jobs, prepare), daemon=True,
-                                     name="hlddz-engine").start()
+                    thread = threading.Thread(target=_engine_worker, args=(jobs, prepare), daemon=True,
+                                              name="hlddz-engine")
+                    thread.start()
                     # 线程不持有路由器，路由器回收时唤醒并退出。
                     weakref.finalize(self, jobs.put, None)
                     self._engine_jobs = jobs
+                    self._engine_thread = thread
                 pending = Future()
                 self._engine_jobs.put((pending, infer, infoset, legal_moves))
                 self._engine_pending = pending

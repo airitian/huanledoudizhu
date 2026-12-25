@@ -83,7 +83,7 @@ def test_marginal_hand_uses_configured_first_call_only():
     hand = env_to_ranks(CardRules.subtract_cards(state.my_hand_env, state.bottom_cards_env))[::-1]
     classic = BidDoubleEvaluator({})
     configured = BidDoubleEvaluator(load_config('config').strategy['bid_double'])
-    assert (configured.call_th, configured.rob_th, configured.rerob_th) == (.10, .40, .50)
+    assert (configured.call_th, configured.rob_th, configured.rerob_th) == (.00, .40, .50)
     buttons = {k: SimpleNamespace(confidence=.98) for k in ('call', 'no_call')}
     assert opening_bid(classic, hand, buttons).action == 'no_call'
     decision = opening_bid(configured, hand, buttons)

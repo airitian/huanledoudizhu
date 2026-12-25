@@ -18,7 +18,7 @@ def test_live_bid_requires_clear_prompt_and_complete_sorted_hand():
     buttons = {key: SimpleNamespace(confidence=.99) for key in ("call", "no_call")}
     hand = ["SJ"] + list("22KKKKJJJJT74444")
     assert opening_bid(evaluator, hand, buttons).action == "call"
-    assert opening_bid(evaluator, list("KQJT9988776655443"), buttons).action == "no_call"
+    assert opening_bid(evaluator, list("KQJ99887766554433"), buttons).action == "no_call"
     assert opening_bid(evaluator, hand[:-1], buttons) is None
     assert opening_bid(evaluator, hand[::-1], buttons) is None
     assert opening_bid(evaluator, hand, {"call": buttons["call"]}) is None

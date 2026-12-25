@@ -177,13 +177,11 @@ def get_move_type(env_cards: Sequence[int]) -> Dict[str, int]:
             rem = counts.copy()
             for r in seq:
                 rem[r] -= 3
-            # M1: 翼必须是 k 张各不相同的单张: 不得与飞机本体同点, 不得成对
+            # Wings are k single cards: they may share a rank (e.g.
+            # 333444+55), matching kwai/DouZero and the classic rule
+            # "三顺+同数量的单牌", but may not use a body rank.
             wing_ranks = [r for r, v in rem.items() if v > 0]
-            if (
-                len(wing_ranks) == k
-                and all(rem[r] == 1 for r in wing_ranks)
-                and not any(r in seq for r in wing_ranks)
-            ):
+            if sum(rem.values()) == k and not any(r in seq for r in wing_ranks):
                 return {"type": TYPE_11_SERIAL_3_1, "rank": seq[0], "len": k}
 
     # 飞机带双翼 (k*5)
@@ -325,11 +323,15 @@ class MovesGenerator:
             rem = self.counts.copy()
             for r in base:
                 rem[r] -= 1
-            # M1: 翼为 k 个各不相同的单张, 不得与飞机本体同点, 不得成对
-            wing_ranks = sorted(r for r, c in rem.items() if c >= 1 and r not in plane_ranks)
-            if len(wing_ranks) < k:
+            # Wings are k single cards drawn from outside the body ranks;
+            # two wings may share a rank (333444+55 is legal).
+            wing_pool = []
+            for r, c in sorted(rem.items()):
+                if r not in plane_ranks:
+                    wing_pool.extend([r] * c)
+            if len(wing_pool) < k:
                 continue
-            for wings in combinations(wing_ranks, k):
+            for wings in set(combinations(wing_pool, k)):
                 full = tuple(sorted(base + list(wings)))
                 if full not in seen:
                     seen.add(full)

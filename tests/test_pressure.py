@@ -124,7 +124,8 @@ def test_pressure_real_model_alternative_branches():
             # legality and countdown fast path without fixing one checkpoint's move.
             assert result.cards_env == model_action or result.source == "pressure_review"
         assert router.decide_play(state, countdown_s=3).cards_env in moves
-    assert router.decide_play(replay(4)).source == "teammate_lead_protection"
+    # teammate_lead_protection disabled by 2026-12-24 ablation (-3.83pp pooled)
+    assert router.decide_play(replay(4)).source == "douzero"
 
 
 def test_cover_big_joker_into_three_aces():

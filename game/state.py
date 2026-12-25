@@ -62,7 +62,13 @@ class GameState:
         # 出牌历史 (严格按轮次记录，供 DouZero / 算杀编码)
         self.play_history: List[PlayEvent] = []
         self.played_by_seat: Dict[str, List[int]] = {"me": [], "left": [], "right": []}
+        # Last non-pass move per seat, for router rules. DouZero's
+        # last_move_dict has different semantics (pass overwrites with []);
+        # to_douzero_infoset derives that from play_history.
         self.last_move_by_seat: Dict[str, List[int]] = {"me": [], "left": [], "right": []}
+        # Offline ablation only: reproduce the pre-2026-12-24 infoset where
+        # a pass did not overwrite last_move_dict. Never enable in play.
+        self.legacy_last_move_dict: bool = False
 
         # 明牌信息 (如左家明牌)
         self.mingpai_by_seat: Dict[str, List[int]] = {"left": [], "right": []}
@@ -608,20 +614,31 @@ class GameState:
 
     def to_douzero_infoset(self) -> Dict[str, object]:
         """构造与 kwai/DouZero InfoSet 对齐的标准字典，供统一 engine_adapter 编码。"""
+        # kwai/DouZero GameEnv.step writes last_move_dict[acting] = action
+        # for every action, including pass ([]). Farmer features therefore
+        # see [] after that player passed, not their earlier non-pass move.
+        last_move_dict = {role: [] for role in ("landlord", "landlord_down", "landlord_up")}
+        if self.legacy_last_move_dict:
+            last_move_dict.update(
+                {self.seat_to_role.get(s, s): list(m) for s, m in self.last_move_by_seat.items()})
+        else:
+            for ev in self.play_history:
+                last_move_dict[ev.role] = list(ev.cards_env)
         return {
             "player_position": self.my_role,
             "player_hand_cards": list(self.my_hand_env),
             "num_cards_left_dict": {
                 self.seat_to_role.get(s, s): cnt for s, cnt in self.num_cards_left.items()
             },
-            "three_landlord_cards": list(self.bottom_cards_env),
+            # Upstream semantics: bottom cards not yet played by landlord.
+            "three_landlord_cards": list(
+                (Counter(self.bottom_cards_env)
+                 - Counter(self.played_by_seat.get(self.landlord_seat, []))).elements()),
             "card_play_action_seq": [list(ev.cards_env) for ev in self.play_history],
             "other_hand_cards": self.get_unknown_cards_env(),
             "last_move": self.get_rival_move_env(),
             "last_two_moves": [list(ev.cards_env) for ev in self.play_history[-2:]],
-            "last_move_dict": {
-                self.seat_to_role.get(s, s): list(m) for s, m in self.last_move_by_seat.items()
-            },
+            "last_move_dict": last_move_dict,
             "played_cards": {
                 self.seat_to_role.get(s, s): list(m) for s, m in self.played_by_seat.items()
             },

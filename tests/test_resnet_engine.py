@@ -67,3 +67,15 @@ def test_real_weights_load_and_act():
     assert eng.model_archs["landlord_down"] in {"resnet_hlddz", "lstm"}
     action, score = eng.act(INFOSET, ACTIONS)
     assert action in ACTIONS and np.isfinite(score)
+
+
+def test_resnet_bid_multiply_defaults_match_upstream_infoset():
+    from strategy.douzero_models import encode_douzero_resnet_obs
+    base = {"player_hand_cards": [3], "other_hand_cards": [4],
+            "three_landlord_cards": [], "played_cards": {},
+            "num_cards_left_dict": {"landlord": 20, "landlord_up": 17, "landlord_down": 17},
+            "card_play_action_seq": []}
+    _, x = encode_douzero_resnet_obs({**base, "player_position": "landlord"}, [[3]])
+    assert x[0].tolist() == pytest.approx([1, 0.5, 1, 1, 1, 1, 1, 5, -4, 1, 1, 1, 1, 0.8, 1.3])
+    _, x = encode_douzero_resnet_obs({**base, "player_position": "landlord_up"}, [[3]])
+    assert x[0].tolist() == pytest.approx([1, 0.2, 1, 1, 3.5, 1, 1, 5, 4, 1.035, 1, 0.15, 1, 2.5, 1.3])
