@@ -4,7 +4,8 @@
 param(
   [string]$Orig = "C:\Users\Administrator\Documents\ChatGPT\ai斗地主\project",
   [string]$Dest = "C:\Users\Administrator\Documents\ChatGPT\ai斗地主\project-stage8",
-  [string]$PinCommit = "5bca25a1fe3a309e02351e17ac0bab14cace0950"
+  [Parameter(Mandatory=$true)][string]$PinCommit,
+  [string]$OfficialSrc = "C:\Users\Administrator\Documents\ChatGPT\ai斗地主\douzero_official"
 )
 $ErrorActionPreference = "Stop"
 function Invoke-Checked($Name, $Script) {
@@ -42,6 +43,9 @@ Get-ChildItem "$Orig\logs\single_20261220_*.jpg" -ErrorAction SilentlyContinue |
 # Verify private material is not tracked
 $tracked = git -C $Dest ls-files logs | Where-Object { $_ -match "single_|accuracy_review|strategy_review" }
 if ($tracked) { throw "private material tracked by git: $tracked" }
+$env:DOUZERO_OFFICIAL_SRC = $OfficialSrc
+$offCommit = git -C $OfficialSrc rev-parse HEAD
+if ($offCommit -ne "718a5c920bf3361e34178a38f3b80458e176b351") { throw "official source commit mismatch: $offCommit" }
 Set-Location $Dest
 if (-not (Test-Path ".venv")) { Invoke-Checked "venv" { python -m venv .venv } }
 Invoke-Checked "pip" { .\.venv\Scripts\python -m pip install -r requirements.txt -r requirements-yolo.txt }

@@ -152,10 +152,12 @@ def play(seed):
                 torch.from_numpy(z_off).float(),
                 torch.from_numpy(x_off).float(),
                 return_value=True)["values"].numpy().ravel()
-            loc_scores = OFFICIAL_MODELS[role](
-                torch.from_numpy(np.asarray(z_loc)).float(),
-                torch.from_numpy(np.asarray(x_loc)).float(),
-                return_value=True)["values"].numpy().ravel()
+            ranked_local = ENGINE.rank_actions(local, legal_local)
+            loc_by_action = {tuple(sorted(a)): s for a, s in ranked_local}
+            loc_scores = [loc_by_action.get(tuple(sorted(a)), 0.0)
+                          for a in off.legal_actions]
+            if len(legal_local) == 1:
+                coverage[("single_legal_zero_score",)] += 1
         # align by action content (official legal order may contain dups)
         off_map, loc_map = {}, {}
         for a, s in zip(off.legal_actions, off_scores):
@@ -227,7 +229,11 @@ def main():
             for pos, cov, mis in pool.map(play, batch):
                 total += pos
                 games += 1
-                coverage.update(cov)
+                for k, v in cov.items():
+                    if k == ("score_max_abs_err",):
+                        coverage[k] = max(coverage.get(k, 0.0), v)
+                    else:
+                        coverage[k] = coverage.get(k, 0) + v
                 mismatches.extend(mis)
     result = dict(positions=total, games=games,
                   coverage={str(k): float(v) for k, v in sorted(coverage.items(), key=lambda kv: str(kv[0]))},

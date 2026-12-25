@@ -5,9 +5,12 @@ from pathlib import Path
 
 import pytest
 
-OFFICIAL = Path(os.environ.get("DOUZERO_OFFICIAL_SRC", "../douzero_official_src"))
-if not OFFICIAL.exists():
-    pytest.skip("official DouZero source unavailable")
+OFFICIAL = Path(os.environ.get(
+    "DOUZERO_OFFICIAL_SRC",
+    r"C:\Users\Administrator\Documents\ChatGPT\ai斗地主\douzero_official"
+    if os.name == "nt" else "../douzero_official_src"))
+pytestmark = pytest.mark.skipif(
+    not OFFICIAL.exists(), reason="official DouZero source unavailable")
 sys.path.insert(0, str(OFFICIAL.resolve()))
 from douzero.env.move_detector import get_move_type  # noqa: E402
 
