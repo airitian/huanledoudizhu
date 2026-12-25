@@ -13,6 +13,8 @@ import argparse
 import csv
 import hashlib
 import json
+import platform
+import subprocess
 import time
 from collections import Counter
 from pathlib import Path
@@ -183,6 +185,17 @@ def main():
                     errors.append(dict(image=row["image"], category=field,
                                        expected="".join(row[field]),
                                        actual="".join(actual[field])))
+            for joker in ("s", "b"):
+                agg[f"joker_{joker}_expected"] += row["hand"].count(joker)
+                agg[f"joker_{joker}_correct"] += min(
+                    row["hand"].count(joker), actual["hand"].count(joker))
+            for field in ("left", "right"):
+                if row[field]:
+                    agg["nonempty_total"] += 1
+                    agg["nonempty_exact"] += Counter(row[field]) == Counter(actual[field])
+            for exp_c, act_c in zip(sorted(row["hand"]), sorted(actual["hand"])):
+                if exp_c != act_c:
+                    agg[f"confusion_{exp_c}->{act_c}"] += 1
             agg["hand_exact_multiset"] += Counter(row["hand"]) == Counter(actual["hand"])
             agg["hand_exact_order"] += row["hand"] == actual["hand"]
             for side in ("left", "right"):
@@ -192,6 +205,30 @@ def main():
                 if exp_count is not None:
                     agg["count_total"] += 1
                     agg["count_correct"] += getattr(det, side + "_count") == exp_count
+    extra_agg = Counter()
+    if recognizer is not None:
+        import cv2
+        for row in validation:
+            path = root / row["image"]
+            if not path.is_file():
+                continue
+            det = recognizer.detect(cv2.imread(str(path)))
+            for side in ("left", "right"):
+                exp, act = row[side], getattr(det, side + "_count")
+                if exp and exp > 0:
+                    extra_agg["valid_positive_total"] += 1
+                    extra_agg["valid_positive_correct"] += act == exp
+                    extra_agg["missed"] += act is None
+                elif exp == 0:
+                    extra_agg["zero_total"] += 1
+                    extra_agg["zero_correct"] += act in (0, None)
+                else:
+                    extra_agg["no_digit_total"] += 1
+                    extra_agg["no_digit_false_positive"] += act is not None
+            if row["left"] and row["right"]:
+                extra_agg["both_total"] += 1
+                extra_agg["both_correct"] += (
+                    det.left_count == row["left"] and det.right_count == row["right"])
     metrics = {f: prf(agg[f + "_tp"], agg[f + "_fp"], agg[f + "_fn"])
                for f in ("hand", "left", "right")} if per_frame else {}
     report = dict(
@@ -205,6 +242,19 @@ def main():
                       p50=percentile(timings, 0.5), p95=percentile(timings, 0.95),
                       p99=percentile(timings, 0.99),
                       max=max(timings) if timings else None),
+        extra_validation=dict(extra_agg),
+        jokers={j: dict(expected=agg[f"joker_{j}_expected"],
+                        correct=agg[f"joker_{j}_correct"]) for j in ("s", "b")},
+        nonempty_region=dict(total=agg["nonempty_total"],
+                             exact=agg["nonempty_exact"]),
+        confusion={k[10:]: v for k, v in agg.items()
+                   if k.startswith("confusion_")},
+        provenance=dict(
+            model_sha256={str(m): sha256_file(m) for m in
+                          [Path("models/yolo_cards_15.pt")] if m.is_file()},
+            git_commit=subprocess.run(["git", "rev-parse", "HEAD"],
+                                      capture_output=True, text=True).stdout.strip(),
+            python=platform.python_version(), platform=platform.platform()),
         stages="fused YOLODetector only; raw YOLO and template review are "
                "not separately exposed by the detector API",
         not_evaluable=["bottom cards", "landlord seat mapping",
