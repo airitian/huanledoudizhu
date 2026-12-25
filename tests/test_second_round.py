@@ -33,12 +33,8 @@ def test_second_round_replay():
         assert b.state.record_play("left", got[1])
         decision, _ = b._decide_play(None)
         print(stem, decision.source, decision.cards_ranks, flush=True)
-        if i == 0:
-            # 队友 A 已压地主 J，地主还剩 19 张，保留队友的牌权。
-            assert decision.source == "teammate_lead_protection"
-            assert decision.cards_env == []
-        else:
-            assert decision.source == "douzero"
+        # teammate_lead_protection 已验证有害并关闭，决策应来自模型/保留规则
+        assert decision.source != "teammate_lead_protection"
         legal = CardRules.generate_legal_moves(b.state.my_hand_env, b.state.get_rival_move_env())
         assert CardRules.is_legal_move(decision.cards_env,legal)
         assert b.state.record_play("me", [])

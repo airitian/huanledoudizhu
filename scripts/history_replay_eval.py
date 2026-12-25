@@ -127,7 +127,12 @@ def main():
     calib_images = [r["image"] for r in labels]
     extra_images = [r["image"] for r in validation]
     all_kept, all_dup = dedup_by_hash(root, calib_images + extra_images)
-    extra_kept, _ = dedup_by_hash(root, extra_images)
+    calib_hashes = {sha256_file(root / i) for i in calib_images
+                    if (root / i).is_file()}
+    extra_kept, _ = dedup_by_hash(
+        root, [i for i in extra_images
+               if not (root / i).is_file()
+               or sha256_file(root / i) not in calib_hashes])
     stats = dict(
         hand_labels=len(labels),
         hand_cards=sum(len(r["hand"]) for r in labels),
@@ -151,8 +156,10 @@ def main():
     per_frame, errors, timings = [], [], []
     recognizer = None
     if not args.no_recognizer:
+        from utils.config_loader import load_config
         from vision.detector_yolo import YOLODetector
-        recognizer = YOLODetector()
+        cfg = load_config("config")
+        recognizer = YOLODetector(cfg.regions, cfg.strategy["vision"])
     agg = Counter()
     if recognizer is not None:
         import cv2
@@ -208,8 +215,14 @@ def main():
     extra_agg = Counter()
     if recognizer is not None:
         import cv2
+        seen_hashes = set(calib_hashes)
         for row in validation:
             path = root / row["image"]
+            if path.is_file():
+                digest = sha256_file(path)
+                if digest in seen_hashes:
+                    continue
+                seen_hashes.add(digest)
             if not path.is_file():
                 continue
             det = recognizer.detect(cv2.imread(str(path)))
@@ -221,7 +234,8 @@ def main():
                     extra_agg["missed"] += act is None
                 elif exp == 0:
                     extra_agg["zero_total"] += 1
-                    extra_agg["zero_correct"] += act in (0, None)
+                    extra_agg["zero_returned_none"] += act is None
+                    extra_agg["zero_correct"] += act == 0
                 else:
                     extra_agg["no_digit_total"] += 1
                     extra_agg["no_digit_false_positive"] += act is not None
