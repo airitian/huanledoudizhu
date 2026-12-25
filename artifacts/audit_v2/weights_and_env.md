@@ -25,4 +25,4 @@ Liberations/DouZero_For_HLDDZ_FullAuto 提交 7b5cccd712e181404a0b438fc9ee7628bf
 ## 环境
 审计机：4核CPU、无GPU、约7.8GiB、Python3.12.3、torch2.16.0+cpu、numpy2.5.5、ultralytics8.4.254、opencv-python-headless、pytest。
 依赖文件：requirements-training.txt（离线）、requirements.txt（手机/视觉）、requirements-yolo.txt（ultralytics>=8.2.0）。
-完整测试：64 passed, 16 skipped（私人真机截图缺失）, 0 errors。
+完整测试：66 passed, 16 skipped（私人真机截图缺失）, 0 errors。

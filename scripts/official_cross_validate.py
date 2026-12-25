@@ -23,6 +23,12 @@ sys.path.insert(0, str(Path(OFFICIAL).resolve()))
 
 from douzero.env.game import GameEnv  # noqa: E402
 from douzero.env.env import get_obs  # noqa: E402
+from douzero.env.move_detector import get_move_type  # noqa: E402
+import importlib.util as _ilu  # noqa: E402
+_spec = _ilu.spec_from_file_location(
+    "official_models", Path(OFFICIAL).resolve() / "douzero/dmc/models.py")
+_om = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_om)
+LandlordLstmModel, FarmerLstmModel = _om.LandlordLstmModel, _om.FarmerLstmModel
 
 from game.card_rules import CardRules, FULL_DECK_COUNTS, env_to_ranks, ranks_to_env  # noqa: E402
 from game.state import GameState  # noqa: E402
@@ -30,6 +36,10 @@ from strategy.douzero_models import encode_douzero_obs  # noqa: E402
 from strategy.engine_adapter import DouZeroAdapter  # noqa: E402
 
 ENGINE = None
+OFFICIAL_MODELS = {}
+TYPE_NAMES = {4:"bomb",5:"rocket",10:"plane_no_wing",
+              11:"plane_single_wing",12:"plane_pair_wing",
+              13:"four_with_two_singles",14:"four_with_two_pairs",15:"wrong"}
 ROLES = ("landlord", "landlord_down", "landlord_up")  # turn order
 
 
@@ -46,6 +56,11 @@ def setup():
     torch.set_num_threads(1)
     paths = {r: f"models/douzero_official/douzero_WP/{r}.ckpt" for r in ROLES}
     ENGINE = DouZeroAdapter(paths, device="cpu")
+    for r in ROLES:
+        m = LandlordLstmModel() if r == "landlord" else FarmerLstmModel()
+        m.load_state_dict(torch.load(paths[r], map_location="cpu"))
+        m.eval()
+        OFFICIAL_MODELS[r] = m
     if ENGINE.load_errors:
         raise RuntimeError(ENGINE.load_errors)
 
@@ -55,17 +70,7 @@ def norm(actions):
 
 
 def special(move):
-    if sorted(move) == [20, 30]:
-        return "rocket"
-    if len(move) == 4 and len(set(move)) == 1:
-        return "bomb"
-    if len(move) == 6 and len(set(move)) == 2:
-        return "four_with_two"
-    counts = Counter(move)
-    triples = [r for r, c in counts.items() if c == 3]
-    if len(triples) >= 2:
-        return "plane"
-    return None
+    return TYPE_NAMES.get(get_move_type(sorted(move))["type"])
 
 
 def play(seed):
@@ -142,7 +147,45 @@ def play(seed):
                                    max_diff=float(np.abs(z_off - z_loc).max())
                                    if z_off.shape == z_loc.shape else None))
         # scores + choice on official legal order, both encodings
+        with torch.no_grad():
+            off_scores = OFFICIAL_MODELS[role](
+                torch.from_numpy(z_off).float(),
+                torch.from_numpy(x_off).float(),
+                return_value=True)["values"].numpy().ravel()
+            loc_scores = OFFICIAL_MODELS[role](
+                torch.from_numpy(np.asarray(z_loc)).float(),
+                torch.from_numpy(np.asarray(x_loc)).float(),
+                return_value=True)["values"].numpy().ravel()
+        # align by action content (official legal order may contain dups)
+        off_map, loc_map = {}, {}
+        for a, s in zip(off.legal_actions, off_scores):
+            off_map.setdefault(tuple(sorted(a)), s)
+        for a, s in zip(off.legal_actions, loc_scores):
+            loc_map.setdefault(tuple(sorted(a)), s)
+        diffs = [abs(off_map[k] - loc_map[k]) for k in off_map]
+        coverage[("score_max_abs_err",)] = max(
+            coverage.get(("score_max_abs_err",), 0.0), max(diffs))
+        coverage[("score_err_sum",)] = coverage.get(("score_err_sum",), 0.0) + sum(diffs)
+        coverage[("score_n",)] = coverage.get(("score_n",), 0) + len(diffs)
+        coverage[("dup_actions",)] = coverage.get(("dup_actions",), 0) + (
+            len(off.legal_actions) - len(off_map))
+        def topk(m, k):
+            return [a for a, _ in sorted(m.items(), key=lambda kv: -kv[1])[:k]]
+        if topk(off_map, 1) == topk(loc_map, 1):
+            coverage[("top1_agree",)] += 1
+        if set(topk(off_map, 3)) == set(topk(loc_map, 3)):
+            coverage[("top3_agree",)] += 1
+        ranked = sorted(off_map.values(), reverse=True)
+        if len(ranked) > 1 and ranked[0] - ranked[1] < 1e-6:
+            coverage[("tie_top",)] += 1
         move_local, scores_local = ENGINE.act(local, legal_local)
+        if tuple(sorted(move_local)) == topk(off_map, 1)[0]:
+            coverage[("choice_agree",)] += 1
+        else:
+            mismatches.append(dict(seed=seed, turn=turn, role=role,
+                                   field="choice", official=list(topk(off_map,1)[0]),
+                                   local=list(move_local),
+                                   hand=sorted(states[actor].my_hand_env)))
         # drive both with local choice
         move = list(move_local)
         sp = special(move)
@@ -150,6 +193,10 @@ def play(seed):
             coverage[("special", sp)] += 1
         if not move:
             coverage[("special", "pass")] += 1
+            if len(off.card_play_action_seq) >= 1 and not off.card_play_action_seq[-1]:
+                coverage[("special", "consecutive_pass")] += 1
+        if not off.last_move:
+            coverage[("special", "free_lead")] += 1
         if len(move) == len(states[actor].my_hand_env):
             break
         agents[role].action = list(move)
@@ -183,7 +230,7 @@ def main():
                 coverage.update(cov)
                 mismatches.extend(mis)
     result = dict(positions=total, games=games,
-                  coverage={str(k): v for k, v in sorted(coverage.items())},
+                  coverage={str(k): float(v) for k, v in sorted(coverage.items(), key=lambda kv: str(kv[0]))},
                   mismatch_count=len(mismatches),
                   mismatches=mismatches[:50])
     args.out.parent.mkdir(parents=True, exist_ok=True)
