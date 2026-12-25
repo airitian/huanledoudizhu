@@ -1,10 +1,10 @@
 # 第八阶段离线回放素材
 
-本分支只放脱敏后的回放素材和标注。代码请使用 `optimize/stage8-validation`。图片来自同一设备的历史牌局，保留原始相对路径、画面尺寸和识牌区域。昵称、余额等区域已遮挡，结算画面仅保留测试需要的区域。请勿将这些帧用作独立实战胜率证据，也不要混入训练集后再拿来评估准确率。
+本分支只放脱敏后的回放素材和标注。代码请使用 `optimize/stage8-validation`。图片来自同一设备的历史牌局，保留原始相对路径、画面尺寸和识牌区域。昵称、余额等区域已遮挡，结算页主要保留操作按钮。请勿将这些帧用作独立实战胜率证据，也不要混入训练集后再拿来评估准确率。
 
 ## 如何使用
 
-将数据分支检出到独立目录。进入代码仓库根目录，向回放工具的 `--private-root` 传入本分支根目录的绝对路径。完整性校验可在数据根目录运行 `sha256sum -c SHA256SUMS`。清单覆盖 `logs` 下全部图片与标注。
+将数据分支检出到独立目录。进入代码仓库根目录，向回放工具的 `--private-root` 传入本分支根目录的路径。完整性校验可在数据根目录运行 `sha256sum -c SHA256SUMS`。清单覆盖 `logs` 下全部图片与标注。
 
 ```sh
 git clone --depth 1 --single-branch --branch data/replay-redacted-v1 https://github.com/airitian/huanledoudizhu.git ../replay-data
@@ -15,7 +15,9 @@ python -m scripts.history_replay_eval --private-root ../replay-data --out-dir ar
 
 ## 数据和标注
 
-- 171 个对局 JPG 路径覆盖 17 个历史目录。其中 120 个路径来自两组标注，其余为测试所需帧。另提供 15 个 `logs/calib4` 校准 PNG。
+- 336 个 JPG 文件分布在 18 个历史目录中，按内容去重后有 330 张。另有 15 张 `logs/calib4` 校准 PNG 和 5 份标注与历史对照文件。保留重复文件名以便按路径回放。
+- 两组标注共引用 120 个 JPG 路径。其他图片可供回归测试与人工复盘，未逐帧标注。对局截图经分区遮挡，场次选择、弹窗和结算画面另行处理。复盘拼图按子图脱敏，不能当成独立牌局。
+- 如只需标注图和回归测试所需的图片，数据分支的首个提交 `4fbedb0916034e80bd7e270e35b2bb9cb80bf3a9` 包含 171 张 JPG、15 张 PNG 和全部 5 份标注文件。
 - `logs/accuracy_review/labels.txt` 每行是相对路径、我方手牌、左家出牌、右家出牌。T 表示 10，s 为小王，b 为大王，短横线表示空区域。空区域不能直接判定为过牌。
 - `logs/accuracy_review/frames.csv` 同一批 60 张图分别有 before 和 after 历史结果。只使用 expected 列作真值，actual 列是旧预测。
 - `logs/strategy_review/count_labels.txt` 每行是路径、左余牌、右余牌。对应前述 60 张图片。
