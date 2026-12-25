@@ -4,7 +4,7 @@
 param(
   [string]$Orig = "C:\Users\Administrator\Documents\ChatGPT\ai斗地主\project",
   [string]$Dest = "C:\Users\Administrator\Documents\ChatGPT\ai斗地主\project-stage8",
-  [string]$PinCommit = "78c48bad682821de23e887031bccb1be954de426"
+  [string]$PinCommit = "5bca25a1fe3a309e02351e17ac0bab14cace0950"
 )
 $ErrorActionPreference = "Stop"
 function Invoke-Checked($Name, $Script) {
