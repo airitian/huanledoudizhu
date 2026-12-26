@@ -87,6 +87,8 @@ def test_rocket_public_constraints_and_conflict():
     state.joker_counts = (1, 0)
     assert RemainingCards(state).rocket_possible("right") is None
     assert StrategyRouter({}, object()).decide_play(state).source == "rule_fallback"
+    assert state.record_play("me", [])
+    assert state.record_play("right", ["4"])  # free lead after two passes
     assert state.record_play("left", ["SJ"])
     assert state.joker_counts is None
     assert not RemainingCards(state).rocket_possible("right")

@@ -89,13 +89,14 @@ def test_unaccepted_play_rechecks_same_table(detector):
 
 def test_opponent_visible_play_is_recorded_once():
     state = GameState()
-    assert state.initialize_round(["3"]*3 + ["4"]*3 + ["5"]*3 + ["6"]*3 + ["7"]*3 + ["8"]*2 + ["9"]*2 + ["10"], landlord_seat="me")
-    seen = {"left": None, "right": None}
-    record_new_opponent_plays(state, ["A", "A"], [], "verified", seen)
-    assert len(state.play_history) == 1
-    # The cards remain in the play area while another turn is processed.
-    record_new_opponent_plays(state, ["A", "A"], [], "verified", seen)
-    assert len(state.play_history) == 1
-    # A new visible play is a new event, even if the other side is unchanged.
-    record_new_opponent_plays(state, ["K"], [], "verified", seen)
+    assert state.initialize_round(["3"]*3 + ["4"]*3 + ["5"]*3 + ["6"]*3 + ["7"]*3 + ["8"]*2, landlord_seat="right")
+    seen = {}
+    # Landlord right leads KK, left beats with AA, then it is my turn.
+    recorded = record_new_opponent_plays(
+        state, ["A", "A"], ["K", "K"], "unavailable", seen, counts=(15, 18))
+    assert recorded == [("right", ["K", "K"]), ("left", ["A", "A"])]
+    # The cards remain in the play areas while my turn is processed:
+    # re-reading the same table must not append the events again.
+    assert record_new_opponent_plays(
+        state, ["A", "A"], ["K", "K"], "unavailable", seen, counts=(15, 18)) == []
     assert len(state.play_history) == 2

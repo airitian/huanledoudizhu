@@ -2,7 +2,9 @@
 
 设计要点 (M7/M12, 审计后):
 1. 仅适用于 classic (经典洗牌模式)，经典 EV 阈值由 config/strategy.yaml 的 bid_double 提供。
-   - 无人叫过且评分 > 0.10 时叫地主。缺少配置时回退到经典值 0.20，等于门槛不叫。
+   - 无人叫过且评分 > 0.00 时叫地主 (2026-12-24 二万组独立验证)。
+     缺少配置时记 E_CONFIG_INVALID 错误日志并回退到已验证默认值
+     0.00/0.40/0.50, 不再静默使用旧的 0.20 首叫门槛。
    - 有人叫过 >= 0.40 抢地主 (等于 0.40 即抢)
    - 自己叫过被抢 > 0.50 再抢 (等于 0.50 不再抢)
    - 明牌阈值 1.50 (仅地主)
@@ -304,15 +306,32 @@ class BidDoubleEvaluator:
         net_calibration: Optional[Callable[[float], float]] = None,
         net_thresholds: Optional[Dict[str, float]] = None,
     ) -> None:
-        self.call_th = float(cfg.get("call_threshold", 0.20))
-        self.rob_th = float(cfg.get("rob_threshold", 0.40))
-        self.rerob_th = float(cfg.get("rerob_threshold", 0.50))
-        self.mingpai_th = float(cfg.get("mingpai_threshold", 1.50))
-
-        self.ld_double_ev = float(cfg.get("landlord_double_ev", 0.35))
-        self.ld_super_ev = float(cfg.get("landlord_super_double_ev", 0.85))
-        self.fm_double_ev = float(cfg.get("farmer_double_ev", 0.30))
-        self.fm_super_ev = float(cfg.get("farmer_super_double_ev", 0.80))
+        # Validated defaults (call 0.00 / rob 0.40 / rerob 0.50). A
+        # missing key is a config error: log it loudly instead of
+        # silently falling back to the pre-validation 0.20 call gate.
+        defaults = {
+            "call_threshold": 0.00, "rob_threshold": 0.40,
+            "rerob_threshold": 0.50, "mingpai_threshold": 1.50,
+            "landlord_double_ev": 0.35, "landlord_super_double_ev": 0.85,
+            "farmer_double_ev": 0.30, "farmer_super_double_ev": 0.80,
+        }
+        missing = [k for k in defaults if cfg.get(k) is None]
+        if missing:
+            log_error(
+                logger, "E_CONFIG_INVALID",
+                "bid_double 配置缺失 %s, 使用已验证默认值 %s; 请检查 config/strategy.yaml",
+                missing, {k: defaults[k] for k in missing},
+            )
+        values = {k: float(cfg[k]) if cfg.get(k) is not None else v
+                  for k, v in defaults.items()}
+        self.call_th = values["call_threshold"]
+        self.rob_th = values["rob_threshold"]
+        self.rerob_th = values["rerob_threshold"]
+        self.mingpai_th = values["mingpai_threshold"]
+        self.ld_double_ev = values["landlord_double_ev"]
+        self.ld_super_ev = values["landlord_super_double_ev"]
+        self.fm_double_ev = values["farmer_double_ev"]
+        self.fm_super_ev = values["farmer_super_double_ev"]
 
         self.bid_timeout_s = float(cfg.get("bid_timeout_s", 0.2))
 

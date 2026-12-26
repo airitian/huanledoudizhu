@@ -9,40 +9,92 @@ from utils.config_loader import load_config
 from game.card_rules import ranks_to_env, is_valid_card_multiset
 from strategy.bid_double import BID_BUTTONS, opening_bid
 from strategy.control import RemainingCards
-from game.turn_tracker import reconcile_table
+from game.turn_tracker import reconcile_table, record_opponent_turns
 
 def ranks(cards):
     return [c.rank for c in cards]
 
 
 def turn_matches_ledger(state, hand, left, right, keys):
-    """Reject occlusion before updating history or attempting a fallback play."""
+    """Reject occlusion before updating history or attempting a fallback play.
+
+    A pass/no_afford button means a rival play must be visible somewhere.
+    A free lead (play only) may still show stale opponent areas from the
+    previous trick, so visible cards there do not contradict the ledger;
+    record_opponent_turns decides play vs pass from turn order, counts
+    and the trick, never from an empty area alone.
+    """
     if Counter(ranks_to_env(hand)) != Counter(state.my_hand_env):
         return False
-    return bool(left or right) == bool({'pass', 'no_afford'} & keys)
+    if {'pass', 'no_afford'} & keys and not (left or right):
+        return False
+    return True
 
 
 def record_pass(bot, tapped):
     if tapped and bot._round_initialized:
-        bot.state.record_play("me", [])
+        return bot.state.record_play("me", [])
+    return bool(tapped)
 
 
-def record_new_opponent_plays(state, left, right, status, last_seen):
-    """Record each visible opponent play once.
+def record_new_opponent_plays(state, left, right, status, last_seen,
+                              counts=(None, None), actions=None):
+    """Record opponent actions (plays and passes) in turn order at my turn.
 
-    The table keeps the last cards in an opponent's play area while the other
-    players continue their turns. Re-reading that unchanged area must not
-    append the same event again, otherwise the ledger removes the same cards
-    repeatedly and the strategy eventually falls back to托管.
+    Order is right then left (me -> right -> left -> me). Passes are
+    inferred from turn state + remaining counts + stale-area signatures,
+    so last_move_dict is overwritten with [] and partner_last_card can
+    trigger. ``actions`` carries tracker-reconciled actions when the
+    reconcile status is verified/repaired; ``left``/``right`` remain the
+    visible areas for dedup signatures.
     """
-    for seat, cards in (("left", left), ("right", right)):
-        signature = tuple(cards)
-        changed = last_seen.get(seat) != signature
-        last_seen[seat] = signature
-        if not changed or not cards or status == "conflict":
-            continue
-        source = "tracker_diff" if status == "repaired" else "visual"
-        state.record_play(seat, cards, source=source)
+    return record_opponent_turns(
+        state, left, right, counts, last_seen,
+        my_turn=True, status=status, actions=actions)
+
+
+MAX_DECISION_RETRIES = 3
+
+
+class DecisionRetry:
+    """Bounded release of prior_action after a failed decision attempt.
+
+    Without this, one failed tap/selection leaves prior_action set to the
+    current hand and the same turn is never retried (the game times out
+    into托管). note_failure returns True while another attempt is allowed.
+    """
+
+    def __init__(self, max_retries=MAX_DECISION_RETRIES):
+        self.max_retries = max_retries
+        self.failures = 0
+        self.hand = None
+
+    def note_failure(self, hand):
+        if tuple(hand) != self.hand:
+            self.hand = tuple(hand)
+            self.failures = 0
+        self.failures += 1
+        return self.failures <= self.max_retries
+
+    def reset(self):
+        self.failures = 0
+        self.hand = None
+
+
+def fallback_lead(hand):
+    """Smallest card to lead when no decision is available, or None.
+
+    The hand area is sorted left-to-right in descending rank order
+    (opening_bid enforces the same invariant), so the last card is the
+    smallest only after that ordering is validated. A shuffled or
+    misread hand returns None instead of leading a big card by mistake.
+    """
+    if not hand or not is_valid_card_multiset(hand):
+        return None
+    env = [ranks_to_env([r])[0] for r in hand]
+    if env != sorted(env, reverse=True):
+        return None
+    return [hand[-1]]
 
 
 def check_remaining(state, first_counts, det):
@@ -285,7 +337,20 @@ def run(from_result=False, resume_live=False):
         last_bid=None
         seen_play=False
         previous_tracker=None
+        last_observed_opponent_plays={}
+        decision_retry=DecisionRetry()
         lastshot=0
+        def fail_decision(reason):
+            # Release prior_action so this turn is retried, up to the cap;
+            # after that keep it set and wait for the turn to move on.
+            nonlocal prior_action
+            if decision_retry.note_failure(hand):
+                log("decision failed, releasing prior_action for retry",
+                    decision_retry.failures, reason)
+                prior_action=''
+            else:
+                log("decision failed, retry cap reached", reason)
+                prior_action=tuple(hand)
         for i in range(420):
             if time.monotonic()-begun>300:break
             im,d=detect()
@@ -330,6 +395,7 @@ def run(from_result=False, resume_live=False):
                     if b._round_initialized:b.state.record_play("me",cards,source="self_exec")
                     pending=None
                     prior_action=''
+                    decision_retry.reset()
                 else:
                     if outcome=="retry":
                         if verified_selection(pending.before,im,pending.original,d,pending.cards):
@@ -342,6 +408,7 @@ def run(from_result=False, resume_live=False):
                         log("unaccepted play, passed",turn)
                         record_pass(b,True)
                         pending=None
+                        decision_retry.reset()
                     continue
             stable=hand==prevhand
             prevhand=hand
@@ -375,6 +442,7 @@ def run(from_result=False, resume_live=False):
                 continue
             if not keys.intersection({'play','pass','hint','no_afford'}):
                 prior_action=''
+                decision_retry.reset()
                 continue
             if not ('play' in keys or 'pass' in keys or 'no_afford' in keys):continue
             # Recheck the turn before accepting a new table history. Animated cards,
@@ -402,7 +470,12 @@ def run(from_result=False, resume_live=False):
                     b._last_frame=im
                     if b._ensure_round_initialized(d):log('role after recheck',b.state.my_role)
             if prior_action==tuple(hand):continue
-            if selected(d) or any(v.cy < 750 for v in d.my_hand): continue
+            if selected(d) or any(v.cy < 750 for v in d.my_hand):
+                # A raised selection left by a failed attempt blocks the
+                # retry; count it against the same cap instead of spinning.
+                if decision_retry.failures:
+                    fail_decision("selection still raised")
+                continue
             if b._round_initialized and (pending is not None or not turn_matches_ledger(
                     b.state, hand, left, right, keys)):
                 log("hand or table inconsistent; waiting for next frame")
@@ -414,16 +487,22 @@ def run(from_result=False, resume_live=False):
             target=None
             if b._round_initialized and pending is None and Counter(ranks_to_env(hand))==Counter(b.state.my_hand_env):
                 counts=(d.left_count,d.right_count)
-                left,right,status=reconcile_table(
-                    b.state,left,right,counts if counts==first_counts else (None,None),
-                    tracker,previous_tracker)
-                log("tracker", status, "left", left, "right", right)
+                stable_counts=counts if counts==first_counts else (None,None)
+                visible_left,visible_right=left,right
+                act_left,act_right,status=reconcile_table(
+                    b.state,left,right,stable_counts,tracker,previous_tracker)
+                log("tracker", status, "left", act_left, "right", act_right,
+                    "visible", visible_left, visible_right)
                 previous_tracker=tracker if status in ("verified","repaired") else None
                 if status=="conflict":
                     b.state.mark_desync("记牌器与牌面或两家余牌不一致")
-                record_new_opponent_plays(
-                    b.state, left, right, status, last_observed_opponent_plays
-                )
+                actions=({"left":act_left,"right":act_right}
+                         if status in ("verified","repaired") else None)
+                recorded=record_new_opponent_plays(
+                    b.state, visible_left, visible_right, status,
+                    last_observed_opponent_plays,
+                    counts=stable_counts, actions=actions)
+                log("opponent actions", recorded)
                 if not check_remaining(b.state,first_counts,d):
                     log("remaining count mismatch",b.state.desync_reason)
                 b.state.joker_counts = d.joker_counts if first_jokers == d.joker_counts else None
@@ -432,30 +511,57 @@ def run(from_result=False, resume_live=False):
                     "rocket possible", {s: cards_left.rocket_possible(s) for s in ("left","right")})
                 rival=b.state.get_rival_move_env()
                 if bool(rival)==('pass' in keys or 'no_afford' in keys):
-                    decision,_=b._decide_play(d.countdown_s)
-                    target=decision.cards_ranks
-                    log('decision',turn,decision.source,target,decision.state_synced,
-                        'left',b.state.num_cards_left['left'],'right',b.state.num_cards_left['right'],
-                        decision.note)
+                    try:
+                        decision,_=b._decide_play(d.countdown_s)
+                    except Exception as exc:
+                        log("decision raised, using fallback",turn,repr(exc))
+                        decision=None
+                    if decision is not None:
+                        target=decision.cards_ranks
+                        log('decision',turn,decision.source,target,decision.state_synced,
+                            'left',b.state.num_cards_left['left'],'right',b.state.num_cards_left['right'],
+                            decision.note)
             if 'no_afford' in keys:
-                record_pass(b, tap(d,'no_afford'))
+                if record_pass(b, tap(d,'no_afford')):
+                    decision_retry.reset()
+                else:
+                    fail_decision("no_afford tap failed")
                 continue
             if target is None and 'pass' in keys:
                 log("fallback pass",turn,"role",b.state.my_role,"synced",b.state.state_synced)
             if target==[] or (target is None and 'pass' in keys):
-                record_pass(b, tap(d,'pass'))
+                if record_pass(b, tap(d,'pass')):
+                    decision_retry.reset()
+                else:
+                    fail_decision("pass tap failed")
                 continue
-            if 'play' not in keys:continue
+            if 'play' not in keys:
+                fail_decision("no play button")
+                continue
             if not target:
                 if 'hint' in keys:
-                    if not tap(d,'hint'):continue
+                    if not tap(d,'hint'):
+                        fail_decision("hint tap failed")
+                        continue
                     log("fallback hint")
+                    time.sleep(.3)
+                    hint_im,hint_det=detect()
+                    target=shifted_ranks(im,hint_im,d.my_hand)
+                    if not target:
+                        fail_decision("hint selection unreadable")
+                        continue
+                    log("hint target",target)
                 else:
-                    target=[hand[-1]]
+                    target=fallback_lead(hand)
                     log("fallback lead",target)
+                    if not target:
+                        fail_decision("hand order invalid for fallback lead")
+                        continue
             if target:
                 picked=b.executor.match_target_instances(d.my_hand,target)
-                if not picked:continue
+                if not picked:
+                    fail_decision("target cards not in hand")
+                    continue
                 hand_instances=d.my_hand
                 corrections=0
                 # Check the live play button and all glyph shifts between taps.
@@ -495,13 +601,18 @@ def run(from_result=False, resume_live=False):
                 time.sleep(.15)
             if not got:
                 log('selection not verified')
-                if 'pass' in check.buttons:
-                    record_pass(b, tap(check,'pass'))
+                if 'pass' in check.buttons and record_pass(b, tap(check,'pass')):
+                    decision_retry.reset()
+                else:
+                    fail_decision("selection not verified")
                 continue
             if tap(check,'play'):
                 pending=PendingPlay(im,d,got,time.monotonic())
+                decision_retry.reset()
                 log('submitted',turn,got)
                 time.sleep(.25)
+            else:
+                fail_decision("play tap failed")
     finally:
         cap.stop()
         log('stopped')

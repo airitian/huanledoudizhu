@@ -81,11 +81,12 @@ def test_summary_checks_shared_results_and_duplicates(tmp_path):
 def test_marginal_hand_uses_configured_first_call_only():
     state = deal(1410000)[0]
     hand = env_to_ranks(CardRules.subtract_cards(state.my_hand_env, state.bottom_cards_env))[::-1]
-    classic = BidDoubleEvaluator({})
+    old_gate = BidDoubleEvaluator(dict(
+        load_config('config').strategy['bid_double'], call_threshold=.20))
     configured = BidDoubleEvaluator(load_config('config').strategy['bid_double'])
     assert (configured.call_th, configured.rob_th, configured.rerob_th) == (.00, .40, .50)
     buttons = {k: SimpleNamespace(confidence=.98) for k in ('call', 'no_call')}
-    assert opening_bid(classic, hand, buttons).action == 'no_call'
+    assert opening_bid(old_gate, hand, buttons).action == 'no_call'
     decision = opening_bid(configured, hand, buttons)
     assert decision.score == .1225 and decision.action == 'call'
     assert configured.decide_bid(hand, someone_called=True).action == 'no_rob'

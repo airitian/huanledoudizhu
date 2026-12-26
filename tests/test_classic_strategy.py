@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import cv2
 import pytest
 
-from game.card_rules import CardRules
-from game.state import GameState
+from game.card_rules import CardRules, ranks_to_env
+from game.state import GameState, PlayEvent
 from single_game import check_remaining, opening_bid, ranks
 from strategy.bid_double import BidDoubleEvaluator
 from strategy.control import RemainingCards
@@ -85,18 +85,29 @@ def test_known_bottom_and_rank_multiplicity():
 
 
 def test_rocket_then_unbeatable_two_then_single():
+    # Late-game snapshot built directly: record_play validates turn
+    # order/beating, so the artificial repeated plays cannot be recorded.
     st = GameState()
     assert st.initialize_round(list("DX2KKKKJJJJT74444"), "left")
-    for cards in ("KKKK", "JJJJ", "T", "4444"):
-        assert st.record_play("me", list(cards))
-    assert st.record_play("left", list("AA"))
+    st.my_hand_env = ranks_to_env(list("DX27"))
+    st.played_by_seat["me"] = ranks_to_env(list("KKKKJJJJT4444"))
+    st.num_cards_left["me"] = 4
+    st.played_by_seat["left"] = ranks_to_env(list("AA"))
+    st.num_cards_left["left"] = 18
+    st.play_history = [PlayEvent("left", st.seat_to_role["left"], [14, 14])]
+    assert st.verify_conservation()
     legal = CardRules.generate_legal_moves(st.my_hand_env, [14, 14])
     assert RemainingCards(st).close_with_bomb(st.my_hand_env, legal) is None
-    # Other ranks have been split, so no counter-bomb remains.
-    for cards in ("35689Q", "2"):
-        for rank in cards:
-            assert st.record_play("right", [rank])
-    assert st.record_play("left", list("99"))
+    # Other ranks have since been split, so no counter-bomb remains.
+    st.played_by_seat["left"] = ranks_to_env(list("AA99"))
+    st.num_cards_left["left"] = 16
+    st.played_by_seat["right"] = ranks_to_env(list("35689Q2"))
+    st.num_cards_left["right"] = 10
+    st.play_history = [
+        PlayEvent("right", st.seat_to_role["right"], [12]),
+        PlayEvent("left", st.seat_to_role["left"], [9, 9]),
+    ]
+    assert st.verify_conservation()
     router = StrategyRouter({"endgame": {"enabled": False, "max_my_cards": 1}}, object())
     decision = router.decide_play(st)
     assert decision.source == "bomb_finish"
@@ -111,17 +122,19 @@ def test_rocket_then_unbeatable_two_then_single():
     assert st.record_play("left", [])
     assert router.decide_play(st).cards_ranks == ["7"]
 
-
 def test_last_single_and_pair_guard():
     st = GameState()
     assert st.initialize_round(list("DX22KKKJJJT774444"), "right")
     for cards in ("3333", "5555", "6666", "8888", "99"):
         assert st.record_play("right", list(cards))
-    assert st.record_play("left", [])
+        assert st.record_play("left", [])
+        if cards != "99":
+            assert st.record_play("me", [])
     assert st.num_cards_left["right"] == 2
     remaining = RemainingCards(st)
     assert remaining.valid
     assert remaining.prevent_exit(st, [[], [11, 11], [17, 17]]) == [[17, 17]]
+    assert st.record_play("me", [])
     assert st.record_play("right", ["9"])
     assert st.record_play("left", ["10"])
     remaining = RemainingCards(st)

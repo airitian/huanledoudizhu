@@ -40,6 +40,7 @@ from controller.recovery import RecoveryManager
 from device.adb_client import AdbDeviceClient
 from device.screen_capture import ScreenCapture, compute_frame_similarity
 from game.state import GameState
+from game.turn_tracker import record_opponent_turns
 from game.state_machine import GamePhase, StateMachine
 from review import trigger_async_review
 from strategy.bid_double import BidDoubleEvaluator, BidRound
@@ -211,6 +212,7 @@ class DouZeroMobileBot:
         self._round_init_attempts = 0
         self._round_init_failed = False
         self.bid_round = BidRound()
+        self._opp_last_seen = {}
         self._turn_index = 0
         self._games_in_burst = 0
         self._consecutive_errors = 0
@@ -230,6 +232,8 @@ class DouZeroMobileBot:
         self._round_init_attempts = 0
         self._round_init_failed = False
         self.bid_round = BidRound()
+        self._opp_last_seen = {}
+        self.sm.reset_round()
         self._turn_index = 0
 
     def _sleep_interruptible(self, seconds: float) -> None:
@@ -524,13 +528,15 @@ class DouZeroMobileBot:
 
         if phase == GamePhase.WAITING:
             self._ensure_round_initialized(det)
-            self._update_opponent_plays(det)
+            self._update_opponent_plays(det, my_turn=False)
             self._sleep_interruptible(self.loop_sleep_s)
             return
 
         if phase == GamePhase.PLAYING:
             self._ensure_round_initialized(det)
-            self._update_opponent_plays(det)
+            # My buttons are up: both opponents before me have acted, so
+            # passes can be inferred and recorded before deciding.
+            self._update_opponent_plays(det, my_turn=True)
             self._handle_my_turn(det, frame)
             return
 
@@ -647,24 +653,38 @@ class DouZeroMobileBot:
                       MAX_ROUND_INIT_ATTEMPTS)
         return False
 
-    def _update_opponent_plays(self, det: DetectionResult) -> None:
-        for seat, played_objs, rem_cnt in (
-            ("left", det.left_played, det.left_count),
-            ("right", det.right_played, det.right_count),
-        ):
+    def _update_opponent_plays(self, det: DetectionResult, my_turn: bool = False) -> None:
+        """Record opponent plays AND passes in turn order (right, then left).
+
+        Waiting frames only commit plays proven by a remaining-count drop
+        or two-frame confirmation (an empty area alone is not a pass).
+        At my turn every opponent before me has acted, so passes are
+        inferred from unchanged counts / stale areas and recorded before
+        deciding -- last_move_dict then holds [] for a passer and
+        partner_last_card can trigger.
+        """
+        if not self._round_initialized:
+            return
+        confirmed = set()
+        for seat, played_objs in (("left", det.left_played), ("right", det.right_played)):
             ranks = [c.rank for c in played_objs]
-            if not ranks:
-                continue
-            confirmed = self.sm.confirm_opponent_play(seat, ranks)
-            if confirmed is not None:
-                ok = self.state.record_play(
-                    seat=seat,
-                    played_ranks=confirmed,
-                    observed_remaining=rem_cnt,
-                    new_tracker_counts=det.tracker_counts,
-                )
-                if not ok:
-                    log_warning(logger, "E_STATE_DESYNC", "对手出牌守恒校验异常，已切换降级纯规则: %s", self.state.desync_reason)
+            if ranks and self.sm.confirm_opponent_play(seat, ranks) is not None:
+                confirmed.add(seat)
+        recorded = record_opponent_turns(
+            self.state,
+            [c.rank for c in det.left_played],
+            [c.rank for c in det.right_played],
+            counts=(det.left_count, det.right_count),
+            last_seen=self._opp_last_seen,
+            my_turn=my_turn,
+            tracker_counts=det.tracker_counts,
+            confirmed=confirmed,
+        )
+        if recorded:
+            logger.info("对手动作入账 (轮次序): %s", recorded)
+        if not self.state.state_synced:
+            log_warning(logger, "E_STATE_DESYNC", "对手动作校验异常，已切换降级纯规则: %s",
+                        self.state.desync_reason)
 
     def _handle_my_turn(self, det: DetectionResult, frame: object) -> None:
         if not det.my_hand:

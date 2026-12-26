@@ -176,12 +176,17 @@ class YOLODetector:
                 # A played small joker can be read as 9 (qa10 game 6);
                 # verify with the joker glyph template at the card position.
                 x = round(card.cx)
-                roi = frame[235:460, max(0, x - 60):x + 60]
+                # The joker glyph sits at the card's left edge and the YOLO
+                # box can be shifted right of it (qa10 before08: glyph at
+                # x-67, box centre x), so search further left than right
+                # and accept the glyph centre 25-75px left of the centre.
+                roi = frame[235:460, max(0, x - 95):x + 65]
                 if roi.shape[0] >= self.played_joker.shape[0] and \
                         roi.shape[1] >= self.played_joker.shape[1]:
                     _, score, _, (dx, _) = cv2.minMaxLoc(cv2.matchTemplate(
                         roi, self.played_joker, cv2.TM_CCOEFF_NORMED))
-                    if score >= 0.97 and abs(dx + self.played_joker.shape[1] / 2 - 60) <= 15:
+                    glyph_offset = dx + self.played_joker.shape[1] / 2 - 95
+                    if score >= 0.97 and -75 <= glyph_offset <= -25:
                         card.rank = "SJ"
                         card.confidence = min(card.confidence, score)
                         continue
@@ -342,22 +347,47 @@ class YOLODetector:
 
         Real hand columns are evenly spaced (~85px at 2400x1080); duplicate
         detections of the edge card sit 28-54px from the true box with much
-        lower confidence. Only pairs far below median spacing are touched,
-        and the higher-confidence box is kept.
+        lower confidence. A box is dropped only when all of these hold
+        (audit 2026-12-26 item 6):
+
+        - its gap to a neighbour is far below the median column spacing
+          (stricter for hands of <=6 cards, where the median is unstable
+          and a real tight pair must not be deleted);
+        - it is much less confident than that neighbour (a real pair is
+          two confident boxes, a duplicate is one weak extra box);
+        - removing it restores an even column grid (remaining gaps are
+          mutually uniform), i.e. the position structure says the extra
+          box is the intruder, not a shifted real card.
         """
-        if len(cards) < 4:
-            return cards
-        ordered = sorted(cards, key=lambda c: c.cx)
-        gaps = [b.cx - a.cx for a, b in zip(ordered, ordered[1:])]
-        median_gap = sorted(gaps)[len(gaps) // 2]
-        if median_gap <= 0:
-            return cards
-        drop = set()
-        for i, gap in enumerate(gaps):
-            if gap < 0.7 * median_gap:
+        kept = list(cards)
+        while len(kept) >= 4:
+            ordered = sorted(kept, key=lambda c: c.cx)
+            gaps = [b.cx - a.cx for a, b in zip(ordered, ordered[1:])]
+            median_gap = sorted(gaps)[len(gaps) // 2]
+            if median_gap <= 0:
+                break
+            small_hand = len(ordered) <= 6
+            gap_factor = 0.65 if small_hand else 0.7
+            conf_ratio = 0.6 if small_hand else 0.75
+            dropped = None
+            for i, gap in enumerate(gaps):
+                if gap >= gap_factor * median_gap:
+                    continue
                 a, b = ordered[i], ordered[i + 1]
-                drop.add(id(a) if a.confidence < b.confidence else id(b))
-        return [c for c in cards if id(c) not in drop]
+                weak, strong = (a, b) if a.confidence < b.confidence else (b, a)
+                if weak.confidence > conf_ratio * strong.confidence:
+                    continue
+                rest = [c for c in ordered if c is not weak]
+                rest_gaps = [y.cx - x.cx for x, y in zip(rest, rest[1:])]
+                if rest_gaps and min(rest_gaps) > 0 and (
+                        max(rest_gaps) > 1.35 * min(rest_gaps)):
+                    continue  # removal does not restore an even grid
+                dropped = weak
+                break
+            if dropped is None:
+                break
+            kept = [c for c in kept if c is not dropped]
+        return kept
 
     def _extend_played_edges(self, frame, played):
         """Keep the calibrated crop for central ranks. Extend only a clipped row."""

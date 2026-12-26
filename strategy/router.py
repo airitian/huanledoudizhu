@@ -498,6 +498,7 @@ class StrategyRouter:
             teammate_leading=state.is_teammate_leading(),
             opp_min_left=opp_min,
             teammate_left=tm_left,
+            landlord_left=opp_min if state.my_role != "landlord" else None,
         )
         if not CardRules.is_legal_move(act, legal_moves):
             act = list(legal_moves[0])

@@ -4,7 +4,9 @@
 1. 没牌可压就不出;
 2. 自由出牌先出最长的非炸弹牌型，单张从小往大出，大牌留着控场;
 3. 要压就出最小能压过的非炸弹牌型 (对方报单/剩 1-2 张时全力顶大或炸弹拦截);
-4. 农民且队友刚出牌且牌权在队友时，一般不压 (除非自己能一手出完)。
+4. 农民且队友刚出牌且牌权在队友时，一般不压 (除非自己能一手出完);
+   但地主余牌 <=2, 或我是地主上家 (我之后就是地主, 让牌等于把压制
+   机会交给地主) 时不无条件让牌, 走正常跟牌兜底 (审计 2026-12-26)。
 """
 from __future__ import annotations
 
@@ -36,7 +38,12 @@ def choose_rule_move(
     teammate_leading: bool = False,
     opp_min_left: int = 17,
     teammate_left: int = 17,
+    landlord_left: int = None,
 ) -> List[int]:
+    # For a farmer opp_min_left is the landlord's remaining count (router
+    # and eval_opponents both pass it that way); landlord_left overrides.
+    if landlord_left is None:
+        landlord_left = opp_min_left
     if not legal_moves:
         return []
 
@@ -55,8 +62,11 @@ def choose_rule_move(
 
     # 3. 跟牌阶段
     if can_pass:
-        # 规则 4: 农民且队友刚出牌，默认不压
-        if my_role in ("landlord_up", "landlord_down") and teammate_leading:
+        # 规则 4: 农民且队友刚出牌，默认不压; 例外: 地主余牌 <=2 时
+        # 让牌可能直接送走地主, 我是地主上家时让牌后地主紧接着压队友,
+        # 这两种情况不无条件让牌, 落到下面的正常跟牌兜底。
+        if (my_role in ("landlord_up", "landlord_down") and teammate_leading
+                and landlord_left > 2 and my_role != "landlord_up"):
             return []
 
         normal = [m for m in non_pass if get_move_type(m)["type"] not in (TYPE_4_BOMB, TYPE_5_KING_BOMB)]

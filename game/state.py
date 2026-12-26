@@ -19,6 +19,7 @@ from game.card_rules import (
     TYPE_4_BOMB,
     TYPE_5_KING_BOMB,
     TYPE_15_WRONG,
+    can_beat,
     env_to_ranks,
     get_move_type,
     is_valid_card_multiset,
@@ -263,6 +264,33 @@ class GameState:
         except ValueError:
             return None
 
+    def expected_next_seat(self) -> Optional[str]:
+        """Seat that must act next: landlord leads, then me -> right -> left."""
+        if self.landlord_seat not in SEAT_ORDER:
+            return None
+        if not self.play_history:
+            return self.landlord_seat
+        last = self.play_history[-1].seat
+        if last not in SEAT_ORDER:
+            return None
+        return SEAT_ORDER[(SEAT_ORDER.index(last) + 1) % len(SEAT_ORDER)]
+
+    def trick_to_beat(self) -> Tuple[Optional[str], List[int]]:
+        """(leader seat, cards) of the current trick, or (None, []) on a free lead.
+
+        Two passes after a play return the lead to that player, so the trick
+        is closed; a single pass leaves the earlier play to beat. This is
+        seat-agnostic, unlike get_rival_move_env which is for my decision.
+        """
+        passes = 0
+        for ev in reversed(self.play_history):
+            if ev.cards_env:
+                if passes >= 2:
+                    return None, []
+                return ev.seat, list(ev.cards_env)
+            passes += 1
+        return None, []
+
     def record_play(
         self,
         seat: str,
@@ -271,10 +299,29 @@ class GameState:
         new_tracker_counts: Optional[Dict[str, int]] = None,
         source: str = "visual",
     ) -> bool:
-        """写入一手出牌并进行记牌器差分仲裁 + 54 张守恒校验。"""
+        """写入一手出牌并进行记牌器差分仲裁 + 54 张守恒校验。
+
+        Turn order and beating relation are validated before any ledger
+        mutation: an out-of-turn seat, a pass on a free lead, or a play
+        that does not beat the current trick is rejected and marks desync
+        instead of polluting history (audit 2026-12-26 item 4).
+        """
         self.joker_counts = None
         if seat not in ("me", "left", "right"):
             self.mark_desync(f"非法出牌座位: {seat}")
+            return False
+        expected = self.expected_next_seat()
+        if expected is None:
+            self.mark_desync("地主座位未知, 无法校验出牌轮次")
+            return False
+        if seat != expected:
+            self.mark_desync(f"出牌轮次错误: 应由 {expected} 出牌, 收到 {seat}")
+            return False
+        if self.play_history and any(n == 0 for n in self.num_cards_left.values()):
+            self.mark_desync("牌局已结束 (有玩家出完), 拒绝继续记牌")
+            return False
+        if self.num_cards_left[seat] <= 0:
+            self.mark_desync(f"{seat} 已无剩余牌, 拒绝记牌")
             return False
 
         # M4: 点数解析异常 -> 置 desync, 不抛 ValueError
@@ -327,36 +374,57 @@ class GameState:
             self.mark_desync(f"拒绝非法牌型入账: seat={seat} cards={chosen_env}")
             return False
 
-        # 校验张数扣减合法性
-        if seat == "me":
-            rem = Counter(self.my_hand_env)
-            for c in chosen_env:
-                if rem[c] <= 0:
-                    self.mark_desync(f"我方出牌 {chosen_env} 不在当前手牌账本中")
-                    return False
-                rem[c] -= 1
-            new_hand: List[int] = []
-            for c in sorted(rem.keys()):
-                new_hand.extend([c] * rem[c])
-            self.my_hand_env = new_hand
-            self.num_cards_left["me"] = len(self.my_hand_env)
-        else:
+        # Resolve a missed-play repair before mutating the ledger, so a
+        # rejected move (illegal type / does not beat the trick / cards not
+        # in the pool) leaves hand, counts and history untouched.
+        if seat != "me":
             if len(chosen_env) > self.num_cards_left[seat]:
                 self.mark_desync(f"对手({seat})出牌张数超过其剩余张数")
                 return False
-            self.num_cards_left[seat] -= len(chosen_env)
-            if observed_remaining is not None and observed_remaining != self.num_cards_left[seat]:
+            if observed_remaining is not None and observed_remaining != self.num_cards_left[seat] - len(chosen_env):
                 # 发现漏看或多看 -> 尝试反推修复, 修复结果并入当手事件
                 recon = self._try_repair_missed_play(seat, observed_remaining, chosen_env)
                 if recon is None:
                     return False
                 recon_env = recon
-                chosen_env = list(chosen_env) + list(recon_env)
-                self.num_cards_left[seat] = observed_remaining
+                chosen_env = sorted(list(chosen_env) + list(recon_env))
                 # M28: 合并后复核牌型合法性
                 if get_move_type(chosen_env)["type"] == TYPE_15_WRONG:
                     self.mark_desync(f"漏看修复合并后牌型非法: seat={seat} cards={chosen_env}")
                     return False
+
+        # Beating relation against the current trick (item 4): a pass is
+        # legal only facing a rival play; a free lead must play a card;
+        # any non-pass must beat the trick leader's cards.
+        leader, trick_env = self.trick_to_beat()
+        if not can_beat(chosen_env, trick_env):
+            if not chosen_env:
+                self.mark_desync(f"自由领出不能过牌: seat={seat}")
+            elif not trick_env:
+                self.mark_desync(f"拒绝非法牌型入账: seat={seat} cards={chosen_env}")
+            else:
+                self.mark_desync(
+                    f"出牌未压过当前牌权: seat={seat} cards={chosen_env} "
+                    f"trick_leader={leader} trick={trick_env}")
+            return False
+
+        # Cards must come from the seat's own pool (my hand / unknown pool).
+        pool = Counter(self.my_hand_env) if seat == "me" else Counter(self.get_unknown_cards_env())
+        if Counter(chosen_env) - pool:
+            self.mark_desync(f"出牌 {chosen_env} 不在 {seat} 的可用牌池中")
+            return False
+
+        # 校验通过, 才扣减张数
+        if seat == "me":
+            rem = Counter(self.my_hand_env)
+            for c in chosen_env:
+                rem[c] -= 1
+            self.my_hand_env = [c for c in sorted(rem) for _ in range(rem[c]) if rem[c] > 0]
+            self.num_cards_left["me"] = len(self.my_hand_env)
+        else:
+            self.num_cards_left[seat] -= len(chosen_env)
+            if observed_remaining is not None:
+                self.num_cards_left[seat] = observed_remaining
 
         # 更新炸弹计数与历史
         m_type = get_move_type(chosen_env)["type"]
@@ -447,7 +515,10 @@ class GameState:
         可唯一归属本座) 时才反推, 否则直接 desync; 返回补回的牌 (由调用方
         并入当手唯一 PlayEvent), 本函数不写历史、只返回修复牌。
         """
-        delta = self.num_cards_left[seat] - observed_remaining
+        # Ledger counts are not yet decremented for this play (validation
+        # happens before mutation), so the missed count excludes the
+        # already-seen cards of this move.
+        delta = self.num_cards_left[seat] - len(played_env) - observed_remaining
         if delta <= 0:
             self.mark_desync(f"对手({seat})张数异常: 账本 {self.num_cards_left[seat]}, 观测 {observed_remaining}")
             return None
@@ -583,16 +654,10 @@ class GameState:
 
     def get_rival_move_env(self) -> List[int]:
         """获取当前需要我方压制的最近一手有效出牌；若两家都 pass 或首攻，返回空列表。"""
-        if not self.play_history:
+        leader, trick_env = self.trick_to_beat()
+        if leader is None or leader == "me":
             return []
-        # 往前找最近两手，若连续两手非空为空则返回空 (获得自由出牌权)
-        recent = self.play_history[-2:]
-        for ev in reversed(recent):
-            if ev.seat == "me":
-                return []
-            if ev.cards_env:
-                return list(ev.cards_env)
-        return []
+        return trick_env
 
     def get_last_non_pass_seat(self) -> Optional[str]:
         for ev in reversed(self.play_history):
@@ -601,10 +666,10 @@ class GameState:
         return None
 
     def is_teammate_leading(self) -> bool:
-        """我方为农民且当前牌权在另一位农民队友手中。"""
+        """我方为农民且当前牌权在另一位农民队友手中 (两家 pass 后牌权已关闭不算)。"""
         if self.my_role == "landlord" or self.my_role == "unknown":
             return False
-        leader = self.get_last_non_pass_seat()
+        leader, _ = self.trick_to_beat()
         if leader is None or leader == "me":
             return False
         return leader != self.landlord_seat
