@@ -172,6 +172,19 @@ class YOLODetector:
         if frame.shape[:2] != (1080, 2400):
             return
         for card in cards:
+            if card.rank == "9" and self.played_joker is not None:
+                # A played small joker can be read as 9 (qa10 game 6);
+                # verify with the joker glyph template at the card position.
+                x = round(card.cx)
+                roi = frame[235:460, max(0, x - 60):x + 60]
+                if roi.shape[0] >= self.played_joker.shape[0] and \
+                        roi.shape[1] >= self.played_joker.shape[1]:
+                    _, score, _, (dx, _) = cv2.minMaxLoc(cv2.matchTemplate(
+                        roi, self.played_joker, cv2.TM_CCOEFF_NORMED))
+                    if score >= 0.97 and abs(dx + self.played_joker.shape[1] / 2 - 60) <= 15:
+                        card.rank = "SJ"
+                        card.confidence = min(card.confidence, score)
+                        continue
             if card.rank in self.played_corrections:
                 rank, template = self.played_corrections[card.rank]
                 self._match_print(frame, card, rank, template, 245, 375, 40)
@@ -194,11 +207,18 @@ class YOLODetector:
         if self.small_joker is None or frame.shape[:2] != (1080, 2400) or len(cards) != 16:
             return
         first, second = sorted(cards, key=lambda c: c.cx)[:2]
-        if first.rank != "BJ" or any(c.rank == "SJ" for c in cards):
+        if any(c.rank == "SJ" for c in cards):
             return
-        if not 155 <= second.cx - first.cx <= 185:
+        if first.rank == "BJ":
+            if not 155 <= second.cx - first.cx <= 185:
+                return
+            x = int(first.cx) + 45
+        elif first.cx >= 600:
+            # SJ missed at the left edge (qa10 game 8): search one column
+            # left of the first detected card.
+            x = int(first.cx) - 130
+        else:
             return
-        x = int(first.cx) + 45
         roi = frame[630:905, x:x+85]
         _, score, _, (dx, dy) = cv2.minMaxLoc(
             cv2.matchTemplate(roi, self.small_joker, cv2.TM_CCOEFF_NORMED))
@@ -315,6 +335,29 @@ class YOLODetector:
             if not clash:
                 kept.append(c)
         return kept
+
+    @staticmethod
+    def _filter_hand_duplicates(cards):
+        """Drop low-confidence duplicate boxes violating hand column spacing.
+
+        Real hand columns are evenly spaced (~85px at 2400x1080); duplicate
+        detections of the edge card sit 28-54px from the true box with much
+        lower confidence. Only pairs far below median spacing are touched,
+        and the higher-confidence box is kept.
+        """
+        if len(cards) < 4:
+            return cards
+        ordered = sorted(cards, key=lambda c: c.cx)
+        gaps = [b.cx - a.cx for a, b in zip(ordered, ordered[1:])]
+        median_gap = sorted(gaps)[len(gaps) // 2]
+        if median_gap <= 0:
+            return cards
+        drop = set()
+        for i, gap in enumerate(gaps):
+            if gap < 0.7 * median_gap:
+                a, b = ordered[i], ordered[i + 1]
+                drop.add(id(a) if a.confidence < b.confidence else id(b))
+        return [c for c in cards if id(c) not in drop]
 
     def _extend_played_edges(self, frame, played):
         """Keep the calibrated crop for central ranks. Extend only a clipped row."""
@@ -469,6 +512,7 @@ class YOLODetector:
                 continue  # 不属于任何 ROI: 丢弃, 不猜归属
             getattr(det, best_name).append(card)
 
+        det.my_hand = self._filter_hand_duplicates(det.my_hand)
         self._check_opponent_ranks(frame, det.left_played, left_box)
         self._check_opponent_ranks(frame, det.right_played, right_box)
         self._recover_small_joker(frame, det.my_hand)
