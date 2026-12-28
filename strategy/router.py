@@ -4,9 +4,11 @@
 - 第 0 级 pass / 单步检查: 无任何合法压制动作, 或只有一个非空合法动作 ->
   直接返回 (source=pass / single_move), 不做任何推理, 不耗任何预算。
 - 第 0.5 级 状态守恒: state_synced=False -> 跳过算杀与引擎, 直接纯规则。
-- 第 1 级 残局算杀 (endgame, 在引擎之前): 残局是近乎完全信息, Alpha-Beta/PIMC
-  求的是精确必胜解; 引擎只是近似价值估计。精确解优先于近似估计, 且算杀只在
-  剩余牌少、倒计时充裕、且本回合剩余预算放得下 solver 时才触发。
+- 第 1 级 残局算杀 (endgame, 在引擎之前): 只有完整合法分配验证通过的
+  严格必胜 (或一手走完) 才优先于引擎; 有限采样胜率/分配加权胜率只是
+  概率估计, 不得高优先级采纳, 仅在引擎不可用/失败时作回退参考。
+  算杀只在剩余牌少、倒计时充裕、且剩余预算放得下 solver 并能预留
+  引擎与规则回退时间时才触发。
 - 第 2 级 强基座引擎 (DouZero/PerfectDou/AlphaDou): 工作线程 + engine_timeout_s
   超时降级 (M6), 超时/异常/预算不足一律落到纯规则, 绝不空等。
 - 第 3 级 纯规则兜底: 模型缺失/报错/超时/不同步时 (<0.02s), 保证 100% 合法。
@@ -61,7 +63,7 @@ def _engine_worker(jobs, prepare):
 class StrategyDecision:
     cards_env: List[int]
     cards_ranks: List[str]
-    source: str            # pass | single_move | endgame | douzero | perfectdou | alphadou | rule_fallback
+    source: str            # pass | single_move | endgame | endgame_fallback | douzero | perfectdou | alphadou | rule_fallback
     state_synced: bool
     latency_ms: float
     note: str = ""
@@ -93,21 +95,19 @@ class StrategyRouter:
         # 出牌。用锁保护任务提交，保证同一 router 同时最多一个引擎前向。
         self._engine_call_lock = threading.Lock()
         self._engine_jobs = None
-        self._engine_thread = None
         self._engine_pending = None
         self.bomb_control = bool(strategy_cfg.get("bomb_control", True))
-        self.exit_guard = bool(strategy_cfg.get("exit_guard", False))  # audited off 2026-12-24
+        self.exit_guard = bool(strategy_cfg.get("exit_guard", True))
         self.pressure_review = bool(strategy_cfg.get("pressure_review", False))
         self.cover_finish = bool(strategy_cfg.get("cover_finish", False))
         self.hold_bombs = bool(strategy_cfg.get("hold_bombs", False))
-        self.teammate_protection = bool(strategy_cfg.get("teammate_protection", False))  # audited off 2026-12-24
+        self.teammate_protection = bool(strategy_cfg.get("teammate_protection", True))
         self.partner_last_card = bool(strategy_cfg.get("partner_last_card", False))
         self.landlord_block_last = bool(strategy_cfg.get("landlord_block_last", False))
         self.down_partner_review = bool(strategy_cfg.get("down_partner_review", False))
         self.up_partner_review = bool(strategy_cfg.get("up_partner_review", False))
         self.farmer_down_cover = bool(strategy_cfg.get("farmer_down_cover", False))
         self.farmer_down_cover_max_left = int(strategy_cfg.get("farmer_down_cover_max_left", 4))
-        self.two_turn_finish = bool(strategy_cfg.get("two_turn_finish", True))
         # M9: 引擎加载失败不能静默吞掉。构造时即把 load_errors 打到日志
         # (E_ENGINE_LOAD), 并留在 self.engine_load_errors 供调用方/诊断查看;
         # 权重缺失时 is_ready() 为 False, 本回合自然走纯规则兜底。
@@ -119,6 +119,8 @@ class StrategyRouter:
             timeout_s=self.endgame_solver_timeout_s,
             pimc_samples=int(endgame_cfg.get("pimc_samples", 6)),
             max_depth=int(endgame_cfg.get("max_depth", 18)),
+            exhaustive_max_worlds=int(endgame_cfg.get("exhaustive_max_worlds", 1024)),
+            exact_max_worlds=int(endgame_cfg.get("exact_max_worlds", 256)),
         )
 
     @staticmethod
@@ -188,7 +190,7 @@ class StrategyRouter:
             return self._fallback_rule(state, legal_moves, t0, "记牌器双王与牌史冲突，本手跳过推算")
 
         # 地主已过，下家再过就轮到队友自由领出最后一张，避免采样平局时抢牌。
-        if (self.partner_last_card
+        if (self.partner_last_card and self.teammate_protection
                 and state.my_role == "landlord_down" and state.num_cards_left["right"] == 1
                 and len(state.play_history) >= 2 and [] in legal_moves
                 and state.play_history[-2].seat == "right" and state.play_history[-2].cards_env
@@ -201,7 +203,7 @@ class StrategyRouter:
 
         # 已知牌足以排除更大的牌时，可以控住这一手再一次出完。
         # 用两家未知牌的并集作保守上界，不读取对手暗牌分布。
-        if self.two_turn_finish and len(state.my_hand_env) <= self.endgame_max_my_cards:
+        if len(state.my_hand_env) <= self.endgame_max_my_cards:
             control = self._two_turn_finish(state, legal_moves)
             if control:
                 return StrategyDecision(
@@ -240,7 +242,9 @@ class StrategyRouter:
         # 检查是否因倒计时不足需要快速模式 (方案第 19 页)
         fast_mode = countdown_s is not None and countdown_s <= self.low_countdown_fast_s
 
-        # 第 1 级: 残局算杀 (信息接近完全且时间充裕时优先求必胜解; 精确解优先于引擎近似估计)
+        # 第 1 级: 残局算杀 (仅完整分配验证的严格必胜优先于引擎;
+        # 采样/加权胜率只作引擎失败后的回退, 不得高优先级采纳)
+        endgame_fallback = None
         has_mingpai = bool(state.mingpai_by_seat.get("left") or state.mingpai_by_seat.get("right"))
         trigger_endgame = (
             self.endgame_enabled
@@ -251,10 +255,16 @@ class StrategyRouter:
             )
         )
         if trigger_endgame:
-            # M6: 先查剩余预算。solver 预算 + 预留 0.1s (规则兜底与返回) 放不下
-            # 就跳过算杀, 不要让算杀吃掉整手预算。
+            # M6: 先查剩余预算。solver 预算之外必须预留引擎超时 (引擎就绪时)
+            # + 0.1s 规则兜底与返回, 放不下就跳过算杀, 不要让算杀吃掉整手
+            # 预算后引擎无时间可用 (采样结果本就不优先于引擎)。
             remaining = deadline - time.monotonic()
-            solver_budget = min(self.endgame_solver_timeout_s, max(0.0, remaining - 0.1))
+            try:
+                engine_ready = bool(self.engine.is_ready(state.my_role))
+            except Exception:
+                engine_ready = False
+            reserve_s = (self.engine_timeout_s if engine_ready else 0.0) + 0.1
+            solver_budget = min(self.endgame_solver_timeout_s, max(0.0, remaining - reserve_s))
             if solver_budget <= 0.05:
                 logger.debug(
                     "残局算杀跳过: 剩余预算 %.2fs 放不下 solver (需 >%.2fs)", remaining, 0.05,
@@ -276,16 +286,44 @@ class StrategyRouter:
                     known_mingpai_by_role=known,
                     timeout_override_s=solver_budget,
                 )
-                if res is not None and (res.guaranteed_win or res.win_rate >= 0.85):
-                    logger.info("残局算杀命中: win_rate=%.2f guaranteed=%s nodes=%s", res.win_rate, res.guaranteed_win, res.nodes_visited)
-                    if CardRules.is_legal_move(res.action_env, legal_moves):
+                if res is not None and CardRules.is_legal_move(res.action_env, legal_moves):
+                    # 严格必胜必须同时带完整验证标记; 仅 guaranteed_win 而无
+                    # exhaustive 的结果 (旧口径/外部注入) 一律不按必胜采纳。
+                    strict_win = bool(
+                        res.guaranteed_win
+                        and getattr(res, "exhaustive", False)
+                        and getattr(res, "proof", "") in ("exhaustive", "immediate_finish")
+                    )
+                    if strict_win and time.monotonic() < deadline:
+                        logger.info(
+                            "残局严格必胜: proof=%s allocations=%s/%s nodes=%s",
+                            res.proof, res.allocations_checked, res.allocations_total,
+                            res.nodes_visited,
+                        )
                         return StrategyDecision(
                             cards_env=res.action_env,
                             cards_ranks=env_to_ranks(res.action_env),
                             source="endgame",
                             state_synced=True,
                             latency_ms=round((time.monotonic() - t0) * 1000, 2),
-                            note=f"残局算杀 win_rate={res.win_rate:.2f} guaranteed={res.guaranteed_win} nodes={res.nodes_visited}",
+                            note=(
+                                f"残局严格必胜 proof={res.proof} "
+                                f"allocations={res.allocations_checked}/{res.allocations_total} "
+                                f"nodes={res.nodes_visited}"
+                            ),
+                        )
+                    if (
+                        not strict_win
+                        and res.win_rate >= 0.85
+                        and 0 < res.completed_worlds == res.total_worlds
+                    ):
+                        # 概率结果 (采样或分配加权) 不抢引擎优先级, 先存下;
+                        # 引擎不可用/超时/非法时才在规则兜底前回退采用。
+                        endgame_fallback = res
+                        logger.info(
+                            "残局概率结果待回退: proof=%s win_rate=%.2f worlds=%s/%s guaranteed=%s",
+                            getattr(res, "proof", "sampled"), res.win_rate,
+                            res.completed_worlds, res.total_worlds, res.guaranteed_win,
                         )
 
         if self.teammate_protection and state.is_teammate_leading() and [] in legal_moves:
@@ -394,6 +432,26 @@ class StrategyRouter:
                             "基座引擎返回非法动作 %s, 降级纯规则", act,
                         )
 
+        # 第 2.5 级: 引擎不可用/失败时, 残局概率结果作回退 (非必胜口径)
+        if (
+            endgame_fallback is not None
+            and time.monotonic() < deadline
+            and CardRules.is_legal_move(endgame_fallback.action_env, legal_moves)
+        ):
+            res = endgame_fallback
+            return StrategyDecision(
+                cards_env=res.action_env,
+                cards_ranks=env_to_ranks(res.action_env),
+                source="endgame_fallback",
+                state_synced=True,
+                latency_ms=round((time.monotonic() - t0) * 1000, 2),
+                note=(
+                    f"残局概率回退 proof={getattr(res, 'proof', 'sampled')} "
+                    f"win_rate={res.win_rate:.2f} guaranteed=False "
+                    f"worlds={res.completed_worlds}/{res.total_worlds} nodes={res.nodes_visited}"
+                ),
+            )
+
         # 第 3 级: 纯规则兜底
         if not self.engine.is_ready(state.my_role):
             log_warning(logger, "E_ENGINE_LOAD", "基座(%s)权重未就绪 (role=%s), 走纯规则兜底", self.engine.name, state.my_role)
@@ -415,24 +473,6 @@ class StrategyRouter:
                 return list(move)
         return None
 
-    def close(self, timeout_s: float = 5.0) -> None:
-        """Stop the inference worker and wait for it, if it was started.
-
-        Explicit shutdown avoids waking a torch-using daemon thread during
-        interpreter teardown, which can abort the process on some
-        Python/torch combinations. Safe to call repeatedly; a later engine
-        call starts a fresh worker.
-        """
-        with self._engine_call_lock:
-            jobs, thread = self._engine_jobs, self._engine_thread
-            self._engine_jobs = None
-            self._engine_thread = None
-            self._engine_pending = None
-        if jobs is not None:
-            jobs.put(None)
-        if thread is not None and thread is not threading.current_thread():
-            thread.join(timeout_s)
-
     def _call_engine_with_timeout(
         self,
         state: GameState,
@@ -451,13 +491,11 @@ class StrategyRouter:
                 if self._engine_jobs is None:
                     jobs = SimpleQueue()
                     prepare = getattr(self.engine, "prepare_inference_thread", None)
-                    thread = threading.Thread(target=_engine_worker, args=(jobs, prepare), daemon=True,
-                                              name="hlddz-engine")
-                    thread.start()
+                    threading.Thread(target=_engine_worker, args=(jobs, prepare), daemon=True,
+                                     name="hlddz-engine").start()
                     # 线程不持有路由器，路由器回收时唤醒并退出。
                     weakref.finalize(self, jobs.put, None)
                     self._engine_jobs = jobs
-                    self._engine_thread = thread
                 pending = Future()
                 self._engine_jobs.put((pending, infer, infoset, legal_moves))
                 self._engine_pending = pending
@@ -498,7 +536,6 @@ class StrategyRouter:
             teammate_leading=state.is_teammate_leading(),
             opp_min_left=opp_min,
             teammate_left=tm_left,
-            landlord_left=opp_min if state.my_role != "landlord" else None,
         )
         if not CardRules.is_legal_move(act, legal_moves):
             act = list(legal_moves[0])
@@ -510,3 +547,4 @@ class StrategyRouter:
             latency_ms=round((time.monotonic() - t0) * 1000, 2),
             note=note,
         )
+

@@ -140,14 +140,21 @@ class YOLODetector:
         self.played_joker = optional_template("played_small_joker.png", cv2.IMREAD_COLOR)
 
         self.hand_nine = optional_template("hand_nine.png", cv2.IMREAD_GRAYSCALE)
+        self.hand_ten = optional_template("hand_ten.png", cv2.IMREAD_GRAYSCALE)
         three = optional_template("hand_cards/3_black.png", cv2.IMREAD_GRAYSCALE)
         self.hand_three = three[:76, :48] if three is not None else None
+        queen = optional_template("hand_cards/Q_red.png", cv2.IMREAD_GRAYSCALE)
+        self.hand_queen = queen[:77, :48] if queen is not None else None
         five = optional_template("hand_cards/5_black.png", cv2.IMREAD_GRAYSCALE)
         self.hand_five = five[:78, :48] if five is not None else None
         two = optional_template("played_cards/2_red.png", cv2.IMREAD_GRAYSCALE)
         self.played_two = (cv2.resize(two[:77, :48], None, fx=.79, fy=.79,
                                       interpolation=cv2.INTER_AREA) if two is not None else None)
+        played_five = optional_template("played_cards/5_black.png", cv2.IMREAD_GRAYSCALE)
+        five_glyph = (cv2.resize(played_five[:77, :48], None, fx=.76, fy=.76,
+                                 interpolation=cv2.INTER_AREA) if played_five is not None else None)
         self.played_corrections = {
+            "6": ("5", five_glyph),
             "10": ("9", self.played_nine),
             "K": ("10", optional_template("played_ten.png", cv2.IMREAD_GRAYSCALE)),
             "7": ("6", optional_template("played_six.png", cv2.IMREAD_GRAYSCALE)),
@@ -171,7 +178,7 @@ class YOLODetector:
         """Cross-check the actual printed numeral, never infer a rank from legality."""
         if frame.shape[:2] != (1080, 2400):
             return
-        for card in cards:
+        for card in list(cards):
             if card.rank == "9" and self.played_joker is not None:
                 # A played small joker can be read as 9 (qa10 game 6);
                 # verify with the joker glyph template at the card position.
@@ -187,44 +194,142 @@ class YOLODetector:
                         roi, self.played_joker, cv2.TM_CCOEFF_NORMED))
                     glyph_offset = dx + self.played_joker.shape[1] / 2 - 95
                     if score >= 0.97 and -75 <= glyph_offset <= -25:
-                        card.rank = "SJ"
-                        card.confidence = min(card.confidence, score)
+                        glyph_cx = x + glyph_offset
+                        if any(c is not card and c.rank == "SJ"
+                               and abs(c.cx - glyph_cx) <= 35 for c in cards):
+                            # YOLO already found this SJ's glyph; this wide
+                            # box is the same card's figure, not a second SJ
+                            # (one deck has exactly one of each joker).
+                            cards.remove(card)
+                        else:
+                            card.rank = "SJ"
+                            card.confidence = min(card.confidence, score)
                         continue
             if card.rank in self.played_corrections:
                 rank, template = self.played_corrections[card.rank]
                 self._match_print(frame, card, rank, template, 245, 375, 40)
-        if cards or self.played_joker is None:
+        # Only recover a missed single 2 at the outer end of the opponent's
+        # play area, never from the overlapping centre or the top tracker.
+        if not cards and self.played_two is not None:
+            anchor = "left_played_single_anchor" if region[0] < .4 else "right_played_single_anchor"
+            box = self.regions.get_optional(anchor)
+            if box:
+                x1, x2 = int(box[0]*2400), int(box[2]*2400)
+                roi = cv2.cvtColor(frame[265:348, x1:x2], cv2.COLOR_BGR2GRAY)
+                th, tw = self.played_two.shape
+                if roi.shape[1] >= tw and roi.shape[0] >= th:
+                    _, score, _, (dx, dy) = cv2.minMaxLoc(
+                        cv2.matchTemplate(roi, self.played_two, cv2.TM_CCOEFF_NORMED))
+                    if score >= .96:
+                        x, y = x1+dx, 265+dy
+                        cards.append(CardInstance("2", "unknown", x+tw/2, y+th/2,
+                                                  score, (x, y, x+tw, y+th)))
+        self._recover_played_jokers(frame, cards, region)
+
+    def _recover_played_jokers(self, frame, cards, region):
+        """Distinguish a single joker from a rocket (BJ+SJ) in a played area.
+
+        YOLO reliably finds the BJ of a rocket but can miss the SJ beside it
+        entirely (no candidate even at conf 0.05), and can miss a partly
+        occluded single BJ. The SJ glyph template separates the two jokers
+        cleanly when combined with ink colour (measured on 2400x1080):
+        a true SJ glyph matches at >=0.995 with black ink, a BJ glyph
+        matches the same template at 0.83-0.91 with red ink, and non-joker
+        played areas peak below 0.35. So:
+        - score >=0.97 + dark ink  -> SJ
+        - 0.75<=score<0.97 + red ink -> BJ
+        A candidate is only added in a single/rocket context (bucket empty,
+        or holding exactly the other joker one played pitch ~57px away),
+        never duplicates a joker already present, and never overlaps an
+        existing card. Anything weaker is left unread, not guessed.
+        """
+        if self.played_joker is None or frame.shape[:2] != (1080, 2400):
+            return
+        if cards and not (len(cards) == 1 and cards[0].rank in ("SJ", "BJ")):
             return
         x1, y1, x2, y2 = [int(c * n) for c, n in zip(region, (2400, 1080, 2400, 1080))]
         roi = frame[y1:y2, x1:x2]
         h, w = self.played_joker.shape[:2]
         if roi.shape[0] < h or roi.shape[1] < w:
             return
-        _, score, _, (dx, dy) = cv2.minMaxLoc(
-            cv2.matchTemplate(roi, self.played_joker, cv2.TM_CCOEFF_NORMED))
-        if score >= 0.97:
-            x, y = x1+dx, y1+dy
-            cards.append(CardInstance("SJ", "joker_black", x+w/2, y+h/2,
-                                      score, (x, y, x+w, y+h)))
+        match = cv2.matchTemplate(roi, self.played_joker, cv2.TM_CCOEFF_NORMED)
+        peaks = []
+        work = match.copy()
+        for _ in range(4):
+            _, score, _, (dx, dy) = cv2.minMaxLoc(work)
+            if score < 0.75:
+                break
+            peaks.append((float(score), x1 + dx, y1 + dy))
+            cv2.rectangle(work, (max(0, dx - 20), max(0, dy - 20)),
+                          (dx + 20, dy + 20), -1.0, -1)
+        anchor_name = ("left_played_single_anchor" if region[0] < .4
+                       else "right_played_single_anchor")
+        anchor = self.regions.get_optional(anchor_name)
+        for score, gx, gy in peaks:
+            glyph = frame[gy:gy + h, gx:gx + w].astype(int)
+            blue, green, red = glyph[:, :, 0], glyph[:, :, 1], glyph[:, :, 2]
+            red_frac = float(((red > 120) & (red - green > 50)
+                              & (red - blue > 50)).mean())
+            dark_frac = float(((red < 80) & (green < 80) & (blue < 80)).mean())
+            if score >= 0.97 and dark_frac >= 0.05 and dark_frac > red_frac:
+                rank, color = "SJ", "joker_black"
+            elif score < 0.97 and red_frac >= 0.10 and red_frac > 3 * dark_frac:
+                rank, color = "BJ", "joker_red"
+            else:
+                continue
+            cx = gx + w / 2
+            if any(c.rank == rank for c in cards):
+                continue  # one deck, one of each joker
+            if any(abs(c.cx - cx) <= 35 for c in cards):
+                continue  # same physical card YOLO already reported
+            if cards:
+                # Rocket partner: one played pitch away, tops aligned.
+                other = cards[0]
+                if not 40 <= abs(cx - other.cx) <= 80:
+                    continue
+                if other.bbox and abs(gy - other.bbox[1]) > 20:
+                    continue
+            elif anchor:
+                # Empty bucket: a single joker sits at the single anchor.
+                if not anchor[0] * 2400 <= cx <= anchor[2] * 2400:
+                    continue
+            cards.append(CardInstance(rank, color, cx, gy + 42, score,
+                                      (gx, gy, gx + w, gy + 85)))
 
     def _recover_small_joker(self, frame, cards):
-        """An adjacent black joker can be missed when both jokers lead the hand."""
-        if self.small_joker is None or frame.shape[:2] != (1080, 2400) or len(cards) != 16:
+        """Recover a hand SJ that YOLO missed, verified by its glyph template.
+
+        Two structural cases only, at any hand size (the old len==16 gate
+        missed the same layout in a 19-card hand):
+        - BJ leads and the next card is a double pitch away (~168px vs the
+          normal ~85px column pitch): exactly one column is missing between
+          them, and in a sorted hand that column can only be the SJ.
+        - No BJ and the first detected card starts well right of the left
+          edge: the SJ may be the missed first column.
+        The card is added only on a near-exact template match (>=0.96;
+        measured true SJ 0.997, the BJ glyph itself only 0.891 against this
+        template), so a merely plausible gap never invents a card.
+        """
+        if self.small_joker is None or frame.shape[:2] != (1080, 2400) or len(cards) < 2:
             return
-        first, second = sorted(cards, key=lambda c: c.cx)[:2]
         if any(c.rank == "SJ" for c in cards):
             return
+        first, second = sorted(cards, key=lambda c: c.cx)[:2]
         if first.rank == "BJ":
             if not 155 <= second.cx - first.cx <= 185:
                 return
             x = int(first.cx) + 45
         elif first.cx >= 600:
-            # SJ missed at the left edge (qa10 game 8): search one column
-            # left of the first detected card.
+            # SJ missed at the left edge: search one column left of the
+            # first detected card.
             x = int(first.cx) - 130
         else:
             return
+        if x < 0 or x + 85 > frame.shape[1]:
+            return
         roi = frame[630:905, x:x+85]
+        if roi.shape[0] < self.small_joker.shape[0] or roi.shape[1] < self.small_joker.shape[1]:
+            return
         _, score, _, (dx, dy) = cv2.minMaxLoc(
             cv2.matchTemplate(roi, self.small_joker, cv2.TM_CCOEFF_NORMED))
         if score >= 0.96:
@@ -238,10 +343,15 @@ class YOLODetector:
         if frame.shape[:2] != (1080, 2400) or len(self.hand_digits) != 2:
             return
         for card in cards:
+            if card.rank == "K":
+                self._match_print(frame, card, "10", self.hand_ten, 635, 803, 46)
             if card.rank == "5":
                 self._match_print(frame, card, "3", self.hand_three, 635, 803, 46)
             if card.rank == "6":
                 self._match_print(frame, card, "5", self.hand_five, 635, 803, 46)
+            if card.rank == "6":
+                # A raised red Q can be read as 6; check the printed rank, not the planned play.
+                self._match_print(frame, card, "Q", self.hand_queen, 635, 803, 46)
             if card.rank == "10":
                 self._match_print(frame, card, "9", self.hand_nine, 635, 803, 46)
             if card.rank not in self.hand_digits or not card.bbox:
@@ -342,6 +452,29 @@ class YOLODetector:
         return kept
 
     @staticmethod
+    def _dedupe_unique_jokers(cards):
+        """One deck holds exactly one SJ and one BJ: never report two of a kind.
+
+        Keep the structurally sound box first (a narrow glyph box in the
+        played row / a normal-width glyph box in hand), then the higher
+        confidence; a wide figure box re-read as a second joker loses.
+        """
+        kept = list(cards)
+        for rank in ("SJ", "BJ"):
+            same = [c for c in kept if c.rank == rank]
+            if len(same) <= 1:
+                continue
+
+            def quality(card):
+                width = card.bbox[2] - card.bbox[0] if card.bbox else 999
+                glyph_like = width <= 32 if card.cy < 500 else 40 <= width <= 60
+                return (glyph_like, card.confidence)
+
+            best = max(same, key=quality)
+            kept = [c for c in kept if c.rank != rank or c is best]
+        return kept
+
+    @staticmethod
     def _filter_hand_duplicates(cards):
         """Drop low-confidence duplicate boxes violating hand column spacing.
 
@@ -360,6 +493,32 @@ class YOLODetector:
           box is the intruder, not a shifted real card.
         """
         kept = list(cards)
+        if 2 <= len(kept) <= 5:
+            # Small hands have too few gaps for a median pitch, so use the
+            # box width as the scale: real hand columns sit ~1.63 box-widths
+            # apart (85px pitch, 52px box) at every hand size, while a
+            # duplicate box on the same card sits ~1.0 width away (measured
+            # single 3: true box conf 0.97, duplicate 53px right at 0.57).
+            # Drop the weak box only when the gap is far below a real pitch
+            # AND it is much less confident; a tight pair of two confident
+            # boxes is kept (uncertain, never merge a possible real pair).
+            while len(kept) >= 2:
+                ordered = sorted(kept, key=lambda c: c.cx)
+                dropped = None
+                for a, b in zip(ordered, ordered[1:]):
+                    if not a.bbox or not b.bbox:
+                        continue
+                    width = ((a.bbox[2] - a.bbox[0]) + (b.bbox[2] - b.bbox[0])) / 2
+                    if width <= 0 or b.cx - a.cx >= 1.3 * width:
+                        continue
+                    weak, strong = (a, b) if a.confidence < b.confidence else (b, a)
+                    if weak.confidence <= 0.70 * strong.confidence:
+                        dropped = weak
+                        break
+                if dropped is None:
+                    break
+                kept = [c for c in kept if c is not dropped]
+            return kept
         while len(kept) >= 4:
             ordered = sorted(kept, key=lambda c: c.cx)
             gaps = [b.cx - a.cx for a, b in zip(ordered, ordered[1:])]
@@ -547,6 +706,12 @@ class YOLODetector:
         self._check_opponent_ranks(frame, det.right_played, right_box)
         self._recover_small_joker(frame, det.my_hand)
         self._check_hand_digits(frame, det.my_hand)
+        det.my_hand = self._dedupe_unique_jokers(det.my_hand)
+        det.left_played = self._dedupe_unique_jokers(det.left_played)
+        det.right_played = self._dedupe_unique_jokers(det.right_played)
+        det.my_played = self._dedupe_unique_jokers(det.my_played)
+        det.left_mingpai = self._dedupe_unique_jokers(det.left_mingpai)
+        det.landlord_cards = self._dedupe_unique_jokers(det.landlord_cards)
         for bucket in (det.my_hand, det.left_played, det.right_played, det.my_played, det.left_mingpai, det.landlord_cards):
             bucket.sort(key=lambda c: c.cx)
 

@@ -84,7 +84,8 @@ def test_last_card_guard_wins_without_search():
     from strategy.router import StrategyRouter
     from utils.config_loader import load_config
     states = last_card_state()
-    router = StrategyRouter(load_config("config").strategy, object())
+    cfg=dict(load_config("config").strategy); cfg.update(partner_last_card=True, teammate_protection=True)
+    router = StrategyRouter(cfg, object())
     decision = router.decide_play(states[1])
     assert decision.source == "partner_last_card" and decision.cards_env == []
     advance(states, 37, decision.cards_env)
@@ -94,7 +95,7 @@ def test_last_card_guard_wins_without_search():
 
 def test_guard_must_see_landlord_pass_and_trust_ledger():
     from strategy.router import StrategyRouter
-    router = StrategyRouter({"partner_last_card": True, "teammate_protection": True, "endgame": {"enabled": False}}, object())
+    router = StrategyRouter({"partner_last_card": True, "endgame": {"enabled": False}}, object())
     st = last_card_state()[1]
     st.play_history.pop()
     assert router.decide_play(st).source == "teammate_lead_protection"
